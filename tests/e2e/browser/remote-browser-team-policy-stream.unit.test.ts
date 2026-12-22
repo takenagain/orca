@@ -1,3 +1,4 @@
+import '../../../src/main/orca-profiles/cloud-auth/configured-cloud.test-fixture'
 // A person's paired desktop or web stream viewer, driven through the host's real RPC dispatcher and
 // team Browser Use policy: viewing stays open to people, while agent callers stay refused.
 import { afterEach, describe, expect, it, vi } from 'vitest'

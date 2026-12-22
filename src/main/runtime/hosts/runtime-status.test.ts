@@ -1,3 +1,4 @@
+import '../../orca-profiles/cloud-auth/configured-cloud.test-fixture'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as gitBash from '../../pty/shell-startup/git-bash'
 import {

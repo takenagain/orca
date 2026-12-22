@@ -1,3 +1,4 @@
+import '../../../../orca-profiles/cloud-auth/configured-cloud.test-fixture'
 import * as controller from '../../../../agent-cli-update/agent-cli-auto-update'
 import { receiptStatus } from './status'
 import { stripReceiptToken } from '../../../../ipc/runtime-environments/status/runtime-environment-status-owner'

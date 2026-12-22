@@ -1500,9 +1500,7 @@
       "signInFailed": "No se pudo iniciar tu sesión en la consola",
       "signInFailedDetail": "Tu navegador la abrió de todos modos. Inicia sesión allí para continuar."
     },
-    "mobile": {
-      "teamDisabledRelay": "Tu equipo desactivó Orca Relay. Usa LAN."
-    },
+    "mobile": {},
     "computerUse": {
       "teamDisabled": "Tu equipo desactivó Computer Use."
     },
@@ -14085,21 +14083,11 @@
           "c64497148a": "El clic derecho pega el contenido del portapapeles. Control+clic abre el menú contextual."
         },
         "MobilePairingConnectionOptions": {
-          "ready": "Listo",
-          "connecting": "Conectando",
-          "available": "Disponible",
-          "reconnecting": "Reconectando",
-          "unavailable": "No disponible",
           "signIn": "Iniciar sesión para Relay",
           "localDescription": "El teléfono debe estar en esta Wi‑Fi o conectado por Tailscale. No se necesita cuenta.",
           "pathGroup": "Cómo llega el teléfono a este ordenador",
-          "anywhereTitle": "Orca Relay",
-          "anywhereDescription": "El teléfono puede estar en datos móviles o cualquier Wi‑Fi. El inicio de sesión solo es necesario para Relay.",
-          "relayUnavailable": "Orca Relay no está disponible en esta compilación. Usa LAN.",
           "signInAgain": "Iniciar sesión nuevamente",
           "localTitle": "LAN",
-          "retrying": "Reintentando",
-          "relayCell": "celda de relevo",
           "relaySignInDetail": "Inicia la sesión de este escritorio en Orca y enruta el teléfono a través de los servidores de Orca. LAN no necesita una cuenta."
         },
         "MobilePairingSetupSection": {
@@ -25776,16 +25764,9 @@
           "offline": "{{host}} está sin conexión. Vuelve a conectarte a {{host}} para vincular un teléfono.",
           "overview": "Tu teléfono se conecta directamente a {{host}}.",
           "pathGroup": "Cómo se conecta el teléfono a {{host}}",
-          "relayDescription": "El teléfono puede usar datos móviles o cualquier Wi‑Fi. Usa la cuenta de Orca de {{host}}.",
-          "relayNotEntitled": "Orca Relay no está incluido en la cuenta de Orca con la que {{host}} inició sesión.",
-          "relayOnlyNote": "Solo Relay: {{host}} solo escucha en sí mismo, así que tu teléfono se conecta mediante Orca Relay.",
-          "relaySignedOutTitle": "{{host}} debe iniciar sesión en Orca para usar Relay.",
-          "signInHost": "Iniciar sesión en Orca en {{host}}",
-          "signInWaiting": "Aprueba el inicio de sesión en tu navegador. Código de confirmación: {{code}}",
           "terminalFallback": "Hasta entonces, ejecuta esto en una terminal en {{host}}:",
           "title": "Vincular un teléfono a {{host}}",
-          "updateRequired": "Actualiza Orca en {{host}} para vincular un teléfono desde aquí.",
-          "useRelay": "Usar Relay"
+          "updateRequired": "Actualiza Orca en {{host}} para vincular un teléfono desde aquí."
         },
         "remoteHostDescription": "Controla terminales y agentes en {{host}} desde tu teléfono."
       },

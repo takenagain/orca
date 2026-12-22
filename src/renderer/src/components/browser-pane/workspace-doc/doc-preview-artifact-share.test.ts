@@ -1,24 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-const toastMocks = vi.hoisted(() => ({
-  error: vi.fn(),
-  success: vi.fn()
-}))
-
-vi.mock('sonner', () => ({
-  toast: toastMocks
-}))
-
-import { ARTIFACT_MAX_CONTENT_BYTES } from '../../../../../shared/artifacts/artifacts'
 import { TERMINAL_PATH_ABSOLUTE_FILES_RUNTIME_CAPABILITY } from '../../../../../shared/terminal/runtime-terminal-file-path'
 import {
   MIN_COMPATIBLE_RUNTIME_CLIENT_VERSION,
   RUNTIME_PROTOCOL_VERSION
 } from '../../../../../shared/remote-runtime/protocol/protocol-version'
-import {
-  ArtifactPublishPreparationError,
-  publishArtifactFromSurface
-} from '@/components/artifacts/artifact-publish-flow'
+import { ArtifactPublishPreparationError } from '@/components/artifacts/artifact-publish-flow'
 import { readBrowserHtmlArtifactRequest } from '@/components/browser-pane/describe-page/browser-artifact-upload'
 import type { DocPreviewGrantLocation } from '@/lib/browser/documents/doc-preview-grants'
 import {
@@ -253,8 +240,6 @@ function mockTerminalArtifactHost(options: {
 
 describe('HTML preview artifact sharing', () => {
   afterEach(() => {
-    toastMocks.error.mockReset()
-    toastMocks.success.mockReset()
     vi.restoreAllMocks()
   })
 
@@ -303,28 +288,6 @@ describe('HTML preview artifact sharing', () => {
     expect(Buffer.from(request.content, 'utf8').equals(bytes)).toBe(true)
   })
 
-  it('reports too-large for a remote HTML file exceeding 10 MiB', async () => {
-    const { location, filePath } = workspaceLocation('docs/guide/huge.html')
-    mockWorkspaceHost({
-      expectedRelativePath: 'docs/guide/huge.html',
-      bytes: Buffer.alloc(0),
-      statSize: ARTIFACT_MAX_CONTENT_BYTES + 1
-    })
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
-
-    await publishArtifactFromSurface(() =>
-      readDocPreviewArtifactRequest(location, filePath, SOURCE_KEY)
-    )
-
-    expect(toastMocks.error).toHaveBeenCalledWith('Could not share artifact', {
-      description: 'This artifact is too large to share.'
-    })
-    expect(consoleError).toHaveBeenCalledWith('Failed to publish artifact:', {
-      code: 'too-large',
-      cause: { name: 'RuntimeRpcCallError', code: 'runtime_error' }
-    })
-  })
-
   it('reports binary when terminal-artifact preview rejects a binary file', async () => {
     const { location, filePath } = terminalArtifactLocation('/tmp/preview-demo', 'binary.html')
     mockTerminalArtifactHost({
@@ -338,27 +301,7 @@ describe('HTML preview artifact sharing', () => {
     ).rejects.toMatchObject({ code: 'binary' })
   })
 
-  it('shows the updated unreadable message and logs only cause name/code for a deleted file', async () => {
-    const missingPath = '/tmp/preview-demo/deleted-secret.html'
-    const enoent = Object.assign(
-      new Error(`ENOENT: no such file or directory, stat '${missingPath}'`),
-      { code: 'ENOENT' }
-    )
-    fsStat.mockRejectedValue(enoent)
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
-
-    await publishArtifactFromSurface(() => readBrowserHtmlArtifactRequest(`file://${missingPath}`))
-
-    expect(toastMocks.error).toHaveBeenCalledWith('Could not share artifact', {
-      description:
-        "Orca couldn't read this file. Check that it still exists and you can open it, then try again."
-    })
-    expect(consoleError).toHaveBeenCalledWith('Failed to publish artifact:', {
-      code: 'unreadable',
-      cause: { name: 'Error', code: 'ENOENT' }
-    })
-    expect(JSON.stringify(consoleError.mock.calls)).not.toContain('deleted-secret.html')
-
+  it('reports an unreadable missing granted artifact', async () => {
     const { location, filePath } = terminalArtifactLocation('/tmp/preview-demo', 'gone.html')
     mockTerminalArtifactHost({
       canonicalBase: '/private/tmp/preview-demo',

@@ -12,6 +12,7 @@ import { botFolderDisplay } from '../bot-presentation'
 import { useBotHostLabel } from '../use-bot-host-label'
 import { translateLocalExecutionHostLabel } from '@/runtime/hosts/display/execution-host-label'
 import { SettingsInsetGroup, SettingsInsetRow } from './BotSettingsRows'
+import { ORCA_ACCOUNT_AVAILABLE } from '../../../../../shared/orca-profiles/orca-account-build'
 
 /** This computer's label, as Settings › Bots names its group; the server's name for a paired one. */
 export function useBotComputerName(bot: Pick<Bot, 'hostId'>): string {
@@ -76,11 +77,13 @@ export function BotComputerPage({
             : t('bots.settingsView.thisComputerDetail', 'This computer')
         }
       />
-      <SettingsInsetRow
-        icon={<UserRound />}
-        title={t('bots.settingsView.orcaAccount', 'Orca account')}
-        detail={accountLine()}
-      />
+      {ORCA_ACCOUNT_AVAILABLE ? (
+        <SettingsInsetRow
+          icon={<UserRound />}
+          title={t('bots.settingsView.orcaAccount', 'Orca account')}
+          detail={accountLine()}
+        />
+      ) : null}
       <SettingsInsetRow
         icon={<Folder />}
         title={t('bots.settingsView.folder', 'Folder')}

@@ -15,6 +15,10 @@ import { translate } from '@/i18n/i18n'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import { useAppStore } from '@/store'
+import {
+  ORCA_ACCOUNT_AVAILABLE,
+  ORCA_ACCOUNT_UNAVAILABLE_MESSAGE
+} from '../../../../shared/orca-profiles/orca-account-build'
 
 const LOCAL_RUNTIME = { kind: 'local' } as const
 
@@ -77,6 +81,10 @@ export async function publishArtifactFromSurface(
   createRequest: ArtifactRequestSource,
   hold?: (prepared: PreparedArtifactRequest) => void
 ): Promise<ArtifactPublishResult | null> {
+  if (!ORCA_ACCOUNT_AVAILABLE) {
+    toast.error(ORCA_ACCOUNT_UNAVAILABLE_MESSAGE)
+    return null
+  }
   try {
     // Why first and once: the click captures what is shared; a sign-in or retry must not re-read it.
     const created = await createRequest()

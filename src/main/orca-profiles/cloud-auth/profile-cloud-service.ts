@@ -162,6 +162,10 @@ export async function connectCurrentOrcaProfile(
 export async function signOutCurrentOrcaProfile(
   userDataPath: string
 ): Promise<SignOutCurrentOrcaProfileResult> {
+  const config = getOrcaCloudAuthConfig()
+  if (!config.configured) {
+    throw new Error(config.setupMessage)
+  }
   // Pending browser sign-ins must not relink after explicit sign-out.
   const signOutEpoch = invalidateOutstandingCloudConnectAttempts()
   const active = ensureActiveOrcaProfile(userDataPath)

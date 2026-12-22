@@ -1643,9 +1643,7 @@
       "signInFailed": "无法登录控制台",
       "signInFailedDetail": "浏览器仍然打开了控制台，请在其中登录后继续"
     },
-    "mobile": {
-      "teamDisabledRelay": "你的团队已关闭 Orca Relay，请使用局域网"
-    },
+    "mobile": {},
     "computerUse": {
       "teamDisabled": "你的团队已关闭“计算机控制”"
     },
@@ -13858,21 +13856,11 @@
           "c64497148a": "右键点击粘贴剪贴板内容，按住 Control 键点击打开上下文菜单"
         },
         "MobilePairingConnectionOptions": {
-          "ready": "就绪",
-          "connecting": "正在连接",
-          "available": "可用",
-          "reconnecting": "正在重新连接",
-          "unavailable": "不可用",
           "signIn": "登录以使用 Relay",
           "localDescription": "手机必须连接此 Wi‑Fi 或通过 Tailscale，无需账号",
           "pathGroup": "手机访问此电脑的方式",
-          "anywhereTitle": "Orca Relay",
-          "anywhereDescription": "手机可通过蜂窝网络或任意 Wi‑Fi 连接，仅 Relay 需要登录",
-          "relayUnavailable": "此版本不支持 Orca Relay，请使用局域网",
           "signInAgain": "重新登录",
           "localTitle": "局域网",
-          "retrying": "正在重试",
-          "relayCell": "中继单元",
           "relaySignInDetail": "将此桌面登录到 Orca，并通过 Orca 的服务器路由手机，LAN 无需账户"
         },
         "MobilePairingSetupSection": {
@@ -25455,16 +25443,9 @@
           "offline": "{{host}} 已离线。请重新连接到 {{host}} 以配对手机。",
           "overview": "你的手机会直接连接到 {{host}}。",
           "pathGroup": "手机连接 {{host}} 的方式",
-          "relayDescription": "手机可通过蜂窝网络或任意 Wi‑Fi 连接。使用 {{host}} 上的 Orca 账户。",
-          "relayNotEntitled": "{{host}} 登录的 Orca 账户不包含 Orca Relay。",
-          "relayOnlyNote": "仅限 Relay：{{host}} 仅监听本机回环地址，因此你的手机将通过 Orca Relay 连接。",
-          "relaySignedOutTitle": "{{host}} 需要登录 Orca 才能使用 Relay。",
-          "signInHost": "为 {{host}} 登录 Orca",
-          "signInWaiting": "请在浏览器中批准登录。确认码：{{code}}",
           "terminalFallback": "在此之前，请在 {{host}} 的终端中运行此命令：",
           "title": "将手机配对到 {{host}}",
-          "updateRequired": "请先更新 {{host}} 上的 Orca，再从此处配对手机。",
-          "useRelay": "使用 Relay"
+          "updateRequired": "请先更新 {{host}} 上的 Orca，再从此处配对手机。"
         },
         "remoteHostDescription": "通过手机控制 {{host}} 上的终端和智能体。"
       },

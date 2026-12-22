@@ -46,7 +46,7 @@ export function useRemoteMobilePairing(args: {
   const { environmentId, capable, connected } = args
   const hostId = toRuntimeExecutionHostId(environmentId)
   const mountedRef = useMountedRef()
-  const [connectionMode, setConnectionMode] = useState<MobilePairingConnectionMode>('automatic')
+  const [connectionMode, setConnectionMode] = useState<MobilePairingConnectionMode>('local-only')
   const [offer, setOffer] = useState<QrOfferState | null>(null)
   const [unavailable, setUnavailable] = useState<RemoteMobileOfferUnavailable | null>(null)
   const [loading, setLoading] = useState(false)
@@ -128,7 +128,7 @@ export function useRemoteMobilePairing(args: {
       if (!capable || !connected) {
         return
       }
-      const mode = opts.mode ?? connectionMode
+      const mode = 'local-only'
       const requestId = ++requestIdRef.current
       setLoading(true)
       setUnavailable(null)
@@ -203,12 +203,12 @@ export function useRemoteMobilePairing(args: {
         }
       }
     },
-    [capable, connected, connectionMode, environmentId, hostId, loadDevices, mountedRef]
+    [capable, connected, environmentId, hostId, loadDevices, mountedRef]
   )
 
   const changeConnectionMode = useCallback(
     (nextMode: MobilePairingConnectionMode) => {
-      if (nextMode === connectionMode) {
+      if (nextMode !== 'local-only' || nextMode === connectionMode) {
         return
       }
       setConnectionMode(nextMode)

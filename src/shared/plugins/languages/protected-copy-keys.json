@@ -2245,6 +2245,8 @@
     "runtimeRpc.startupFailure.message",
     "runtimeRpc.startupFailure.title",
     "runtimeRpc.startupFailure.unknownCause",
+    "selfHosted.managedSignIn.description",
+    "selfHosted.managedSignIn.title",
     "settings.accounts.claudeRemoveProfile",
     "settings.accounts.codexRemoveHome",
     "settings.agents.permissionModeSurfaceDifference",

@@ -21,6 +21,8 @@ import {
 import { matchingManagedSkillShareInstall } from './skill-share-package-selection'
 import { derivedBundleName } from './skill-bundle-name'
 import { appStoreActions } from '@/store/actions'
+import { ORCA_ACCOUNT_AVAILABLE } from '../../../../../shared/orca-profiles/orca-account-build'
+import { OrcaAccountUnavailable } from '../../orca-profiles/OrcaAccountUnavailable'
 
 type SkillShareDialogProps = {
   skills?: DiscoveredSkill[]
@@ -78,7 +80,7 @@ export function SkillShareDialog({
   const openSettingsTarget = appStoreActions.openSettingsTarget
 
   useEffect(() => {
-    if (!open || selectedSkills.length === 0) {
+    if (!ORCA_ACCOUNT_AVAILABLE || !open || selectedSkills.length === 0) {
       return
     }
     const current = ++generation.current
@@ -248,6 +250,20 @@ export function SkillShareDialog({
     }
   }
 
+  if (!ORCA_ACCOUNT_AVAILABLE) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent>
+          <SkillShareDialogHeader
+            published={false}
+            publishingNewVersion={false}
+            skillCount={selectedSkills.length}
+          />
+          <OrcaAccountUnavailable />
+        </DialogContent>
+      </Dialog>
+    )
+  }
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !publishing && void close()}>
       {/* Scroll review independently so progress, errors and publishing controls stay visible in short windows. */}

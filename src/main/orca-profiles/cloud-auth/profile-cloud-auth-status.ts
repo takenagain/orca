@@ -27,6 +27,15 @@ export function getOrcaProfileAuthStatusFromProfile(
     : undefined
   const devAuthEnabled = isOrcaCloudDevAuthEnabled()
   const configured = configState.configured || devAuthEnabled
+  if (!configured) {
+    return withManagedGate({
+      activeProfileId: active.profile.id,
+      configured: false,
+      state: 'unconfigured',
+      persistence: 'none',
+      setupMessage: configState.setupMessage
+    })
+  }
   const cloud = active.profile.cloud
   if (!cloud) {
     return withManagedGate(
@@ -42,20 +51,6 @@ export function getOrcaProfileAuthStatusFromProfile(
   }
 
   const session = readCloudSession(active.profile.id, userDataPath)
-  if (!configured) {
-    return withManagedGate({
-      activeProfileId: active.profile.id,
-      configured: false,
-      state: 'unconfigured',
-      persistence: session.status === 'found' ? session.persistence : 'none',
-      cloud,
-      credentialError:
-        session.status === 'decrypt-failed' || session.status === 'unreadable'
-          ? session.error
-          : undefined,
-      setupMessage: configState.setupMessage
-    })
-  }
   if (session.status === 'found' && !sessionBelongsToProfile(session.session, cloud)) {
     const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
     return withManagedGate(

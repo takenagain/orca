@@ -1,3 +1,4 @@
+import '../orca-profiles/cloud-auth/configured-cloud.test-fixture'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { ORCA_CLOUD_LARK_CONNECTOR_FLAG } from '../../shared/orca-profiles/orca-cloud-capabilities'
 import { createDefaultLocalOrcaProfile } from '../../shared/orca-profiles/orca-profiles'

@@ -2707,9 +2707,7 @@
       "signInFailed": "Couldn’t sign you in to the console",
       "signInFailedDetail": "Your browser opened it anyway. Sign in there to continue."
     },
-    "mobile": {
-      "teamDisabledRelay": "Orca Relay is turned off by your team. Use LAN."
-    },
+    "mobile": {},
     "computerUse": {
       "teamDisabled": "Computer Use is turned off by your team."
     },
@@ -14960,21 +14958,11 @@
           "c64497148a": "Right-click pastes the clipboard. Control-click opens the context menu."
         },
         "MobilePairingConnectionOptions": {
-          "ready": "Ready",
-          "connecting": "Connecting",
-          "available": "Available",
-          "reconnecting": "Reconnecting",
-          "unavailable": "Unavailable",
           "pathGroup": "How the phone reaches this computer",
-          "anywhereTitle": "Orca Relay",
-          "anywhereDescription": "Phone can be on cellular or any Wi‑Fi. Sign-in required for Relay only.",
-          "relayUnavailable": "Orca Relay isn’t available in this build. Use LAN.",
           "signIn": "Sign in for Relay",
           "signInAgain": "Sign in again",
           "localTitle": "LAN",
           "localDescription": "Phone must be on this Wi‑Fi or connected through Tailscale. No account needed.",
-          "retrying": "Retrying",
-          "relayCell": "Relay cell",
           "relaySignInDetail": "Signs this desktop in to Orca and routes the phone through Orca’s servers. LAN does not need an account."
         },
         "MobilePairingSetupSection": {
@@ -26209,14 +26197,7 @@
           "updateRequired": "Update Orca on {{host}} to pair a phone from here.",
           "terminalFallback": "Until then, run this in a terminal on {{host}}:",
           "pathGroup": "How the phone reaches {{host}}",
-          "relayDescription": "Phone can be on cellular or any Wi‑Fi. Uses {{host}}’s Orca account.",
-          "localDescription": "Phone must be on the same network or Tailscale as {{host}}.",
-          "relaySignedOutTitle": "{{host}} needs to sign in to Orca for Relay.",
-          "signInWaiting": "Approve the sign-in in your browser. Confirmation code: {{code}}",
-          "signInHost": "Sign {{host}} in to Orca",
-          "relayNotEntitled": "Orca Relay isn’t included with the Orca account {{host}} is signed in to.",
-          "useRelay": "Use Relay",
-          "relayOnlyNote": "Relay only: {{host}} only listens on itself, so your phone connects through Orca Relay."
+          "localDescription": "Phone must be on the same network or Tailscale as {{host}}."
         }
       },
       "repositoryHooks": {
@@ -36096,5 +36077,14 @@
   "repoBaseRefPicker": {
     "wslDistroStopped": "WSL distro '{{distro}}' is not running.",
     "startAndRetry": "Start and retry"
+  },
+  "selfHosted": {
+    "account": {
+      "unavailable": "Unavailable"
+    },
+    "managedSignIn": {
+      "title": "This installation requires Orca sign-in",
+      "description": "This self-hosted build does not support installations that require managed Orca sign-in. Contact your administrator."
+    }
   }
 }

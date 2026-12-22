@@ -1,3 +1,4 @@
+import '../cloud-auth/configured-cloud.test-fixture'
 import { EventEmitter } from 'node:events'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'

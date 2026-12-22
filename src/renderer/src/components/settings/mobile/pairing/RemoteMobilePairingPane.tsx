@@ -6,15 +6,6 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useRuntimeHostStatusSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { runtimeHostConnectionStateForEntry } from '@/runtime/hosts/connections/runtime-host-connection-state'
 import { useBotHostHas, useBotHostVerified } from '@/lib/bot-host-status'
-import {
-  cancelBotHostSignIn,
-  startBotHostSignIn,
-  useBotHostSignIn
-} from '@/lib/bot-host-orca-account'
-import {
-  BotHostSignInBlocked,
-  useBotHostSignInFromHere
-} from '../../../bots/bot-host-sign-in-from-here'
 import { MobilePairingPathOption } from '../../../mobile/pairing/MobilePairingPathOption'
 import { MobilePairingQrSection } from './MobilePairingQrSection'
 import { MobilePairedDevicesSection } from './MobilePairedDevicesSection'
@@ -26,7 +17,7 @@ import { isConnectedRuntimeHostState } from '../../../../../../shared/remote-run
 import { PAIRED_DESKTOP_MOBILE_OFFER_RUNTIME_CAPABILITY } from '../../../../../../shared/remote-runtime/pairing/paired-desktop-mobile-offer-contract'
 import type { MobilePairingConnectionMode } from '../../../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 
-const TERMINAL_FALLBACK_COMMAND = 'orca pair --mobile --relay'
+const TERMINAL_FALLBACK_COMMAND = 'orca pair --mobile'
 
 export function RemoteMobilePairingPane({
   environmentId
@@ -45,8 +36,6 @@ export function RemoteMobilePairingPane({
   )
   const verified = useBotHostVerified(hostId)
   const capable = useBotHostHas(hostId, PAIRED_DESKTOP_MOBILE_OFFER_RUNTIME_CAPABILITY)
-  const signInFromHere = useBotHostSignInFromHere(hostId)
-  const signInView = useBotHostSignIn(hostId)
   const [qrEnlarged, setQrEnlarged] = useState(false)
   const [codeCopied, setCodeCopied] = useState(false)
   const clearCodeCopiedTimer = useCallback(() => {}, [])
@@ -56,8 +45,7 @@ export function RemoteMobilePairingPane({
   })
   const remote = useRemoteMobilePairing({ environmentId, capable, connected })
   const ready = connected && capable
-  const { connectionMode, qrDataUrl, pairingUrl, qrExpiresAt, direct, unavailable, loading } =
-    remote
+  const { connectionMode, qrDataUrl, pairingUrl, qrExpiresAt, unavailable, loading } = remote
   const generateOffer = remote.generateOffer
   useAutoGenerateMobileQr(environmentId, ready && verified, () => void generateOffer())
 
@@ -70,15 +58,11 @@ export function RemoteMobilePairingPane({
       return
     }
     event.preventDefault()
-    const next: MobilePairingConnectionMode =
-      connectionMode === 'automatic' ? 'local-only' : 'automatic'
+    const next: MobilePairingConnectionMode = 'local-only'
     remote.changeConnectionMode(next)
     optionRefs.current[next]?.focus()
   }
 
-  const relaySignedOut = unavailable?.relayFailure?.code === 'relay_signed_out'
-  const relayNotEntitled = unavailable?.relayFailure?.code === 'relay_not_entitled'
-  const noLanRoute = unavailable?.reason === 'no_route' && connectionMode === 'local-only'
   const h = { host: hostName }
 
   return (
@@ -152,32 +136,12 @@ export function RemoteMobilePairingPane({
                 >
                   <MobilePairingPathOption
                     optionRef={(el) => {
-                      optionRefs.current.automatic = el
-                    }}
-                    selected={connectionMode === 'automatic'}
-                    tabIndex={connectionMode === 'automatic' ? 0 : -1}
-                    positionInSet={1}
-                    setSize={2}
-                    onSelect={() => remote.changeConnectionMode('automatic')}
-                    title={t(
-                      'auto.components.settings.MobilePairingConnectionOptions.anywhereTitle',
-                      'Orca Relay'
-                    )}
-                    description={t(
-                      'components.settings.mobile.remote.relayDescription',
-                      'Phone can be on cellular or any Wi‑Fi. Uses {{host}}’s Orca account.',
-                      h
-                    )}
-                  />
-                  <div className="border-t border-border" />
-                  <MobilePairingPathOption
-                    optionRef={(el) => {
                       optionRefs.current['local-only'] = el
                     }}
                     selected={connectionMode === 'local-only'}
                     tabIndex={connectionMode === 'local-only' ? 0 : -1}
-                    positionInSet={2}
-                    setSize={2}
+                    positionInSet={1}
+                    setSize={1}
                     onSelect={() => remote.changeConnectionMode('local-only')}
                     title={t(
                       'auto.components.settings.MobilePairingConnectionOptions.localTitle',
@@ -225,110 +189,17 @@ export function RemoteMobilePairingPane({
           >
             <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
             <div className="min-w-0 flex-1 space-y-2">
-              {relaySignedOut ? (
-                <>
-                  <p className="font-medium">
-                    {t(
-                      'components.settings.mobile.remote.relaySignedOutTitle',
-                      '{{host}} needs to sign in to Orca for Relay.',
-                      h
-                    )}
-                  </p>
-                  {signInFromHere === 'start' ? (
-                    <div className="space-y-2">
-                      {signInView.phase === 'waiting' ? (
-                        <div className="space-y-1.5 text-foreground">
-                          <p>
-                            {t(
-                              'components.settings.mobile.remote.signInWaiting',
-                              'Approve the sign-in in your browser. Confirmation code: {{code}}',
-                              { code: signInView.prompt.userCode }
-                            )}
-                          </p>
-                          <Button
-                            type="button"
-                            size="xs"
-                            variant="outline"
-                            onClick={() => cancelBotHostSignIn(hostId)}
-                          >
-                            {t('common.cancel', 'Cancel')}
-                          </Button>
-                        </div>
-                      ) : (
-                        <Button
-                          type="button"
-                          size="sm"
-                          disabled={signInView.phase === 'starting'}
-                          onClick={() => void startBotHostSignIn(hostId)}
-                        >
-                          {signInView.phase === 'starting' ? (
-                            <Loader2 className="mr-1.5 size-3.5 animate-spin" />
-                          ) : null}
-                          {t(
-                            'components.settings.mobile.remote.signInHost',
-                            'Sign {{host}} in to Orca',
-                            h
-                          )}
-                        </Button>
-                      )}
-                      {signInView.phase === 'failed' && signInView.error ? (
-                        <p>{signInView.error}</p>
-                      ) : null}
-                    </div>
-                  ) : signInFromHere !== null ? (
-                    <div className="space-y-1 text-foreground">
-                      <BotHostSignInBlocked hostId={hostId} host={hostName} why={signInFromHere} />
-                    </div>
-                  ) : null}
-                </>
-              ) : relayNotEntitled ? (
-                <p>
-                  {t(
-                    'components.settings.mobile.remote.relayNotEntitled',
-                    'Orca Relay isn’t included with the Orca account {{host}} is signed in to.',
-                    h
-                  )}
-                </p>
-              ) : noLanRoute ? (
-                <>
-                  <p>{unavailable.guidance}</p>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      remote.changeConnectionMode('automatic')
-                      void generateOffer({ mode: 'automatic' })
-                    }}
-                  >
-                    {t('components.settings.mobile.remote.useRelay', 'Use Relay')}
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <p>{unavailable.guidance}</p>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => void generateOffer({ rotate: true })}
-                  >
-                    {t('bots.host.signIn.readAgain', 'Try again')}
-                  </Button>
-                </>
-              )}
+              <p>{unavailable.guidance}</p>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => void generateOffer({ rotate: true })}
+              >
+                {t('bots.host.signIn.readAgain', 'Try again')}
+              </Button>
             </div>
           </div>
-        ) : null}
-
-        {ready && pairingUrl != null && !direct ? (
-          <p className="text-xs text-muted-foreground" data-testid="remote-mobile-relay-only-note">
-            {t(
-              'components.settings.mobile.remote.relayOnlyNote',
-              'Relay only: {{host}} only listens on itself, so your phone connects through Orca Relay.',
-              h
-            )}
-          </p>
         ) : null}
 
         {ready ? (

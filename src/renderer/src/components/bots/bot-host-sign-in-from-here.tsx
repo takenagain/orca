@@ -11,6 +11,8 @@ import {
 import { useBotHostHas, useBotHostVerified } from '@/lib/bot-host-status'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { ORCA_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY } from '../../../../shared/orca-account-runtime-capabilities'
+import { ORCA_ACCOUNT_AVAILABLE } from '../../../../shared/orca-profiles/orca-account-build'
+import { OrcaAccountUnavailable } from '../orca-profiles/OrcaAccountUnavailable'
 
 /**
  * Whether Sign in on <server> can start here: 'start' only for a verified server that takes an
@@ -30,6 +32,9 @@ export function useBotHostSignInFromHere(hostId: ExecutionHostId): BotHostSignIn
   const approves = useBotHostHas(hostId, ORCA_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY)
   const account = useBotHostOrcaAccount(hostId)
   const settled = useBotHostOrcaAccountSettled(hostId)
+  if (!ORCA_ACCOUNT_AVAILABLE) {
+    return 'unconfigured'
+  }
   if (!verified) {
     return null
   }
@@ -61,6 +66,9 @@ export function BotHostSignInBlocked({
   why: Exclude<BotHostSignInFromHere, 'start' | null>
 }): React.JSX.Element {
   const t = useTranslate()
+  if (!ORCA_ACCOUNT_AVAILABLE) {
+    return <OrcaAccountUnavailable />
+  }
   if (why === 'update') {
     return <p>{signInUpdateFirst(host)}</p>
   }

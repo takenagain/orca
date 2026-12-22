@@ -1,3 +1,4 @@
+import '../../../orca-profiles/cloud-auth/configured-cloud.test-fixture'
 import { afterEach, expect, it, vi } from 'vitest'
 import { createDefaultLocalOrcaProfile } from '../../../../shared/orca-profiles/orca-profiles'
 import type { PairedRuntimeConnection } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'

@@ -15,6 +15,10 @@ export async function runSkillCloudOperation<T>(input: {
   options: SkillCloudOptions
   operation(token: string, apiUrl: string): Promise<T>
 }): Promise<SkillCloudOperation<T>> {
+  const config = getOrcaCloudAuthConfig()
+  if (!config.configured) {
+    return { status: 'unconfigured', message: config.setupMessage }
+  }
   const apiUrl = resolveArtifactCloudApiUrl(input.options.apiUrl)
   const active = ensureActiveOrcaProfile(input.userDataPath)
   const stamp = {
@@ -42,10 +46,6 @@ export async function runSkillCloudOperation<T>(input: {
     const value = await input.operation(override, apiUrl)
     assertCurrent()
     return { status: 'ok', value }
-  }
-  const config = getOrcaCloudAuthConfig()
-  if (!config.configured) {
-    return { status: 'unconfigured', message: config.setupMessage }
   }
   const result = await runWithFreshOrcaCloudSession(
     config.config,

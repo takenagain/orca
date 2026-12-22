@@ -7,6 +7,8 @@ import { showSignInBesidePage } from './BotConnectorsHostNotice'
 import { BotHostSignInBlocked, useBotHostSignInFromHere } from './bot-host-sign-in-from-here'
 import type { Bot } from '../../../../shared/bot-types'
 import { appStoreActions } from '@/store/actions'
+import { ORCA_ACCOUNT_AVAILABLE } from '../../../../shared/orca-profiles/orca-account-build'
+import { OrcaAccountUnavailable } from '../orca-profiles/OrcaAccountUnavailable'
 
 /**
  * A setup dialog's way out of "signed out of Orca": the sign-in of the computer the bot runs on.
@@ -25,6 +27,9 @@ export function BotHostSignInButton({
   const openSettingsTarget = appStoreActions.openSettingsTarget
   const openSettingsPage = appStoreActions.openSettingsPage
   const signInFromHere = useBotHostSignInFromHere(bot.hostId)
+  if (!ORCA_ACCOUNT_AVAILABLE) {
+    return <OrcaAccountUnavailable />
+  }
   if (host && signInFromHere !== 'start') {
     return signInFromHere === null ? null : (
       <div className="flex flex-col gap-1 text-sm text-muted-foreground">

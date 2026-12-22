@@ -11,6 +11,7 @@ import type { OrcaProfileSummary } from '../../../shared/orca-profiles/orca-prof
 import type { OrcaCloudSession } from '../cloud-session/profile-cloud-session-store'
 import { sessionBelongsToProfile } from '../cloud-session/profile-cloud-session-identity'
 import { getManagedPolicyState } from '../managed-policy/managed-policy-state'
+import { getOrcaCloudAuthConfig } from './profile-cloud-auth-config'
 
 type ActiveTeamProfile = {
   root: string
@@ -24,6 +25,9 @@ let queued = false
 const listeners = new Set<() => void>()
 
 function getActiveCloudSession(): ActiveTeamProfile['session'] {
+  if (!getOrcaCloudAuthConfig().configured) {
+    return undefined
+  }
   const cloud = active?.profile.cloud
   const session = active?.session
   return cloud && session && sessionBelongsToProfile(session, cloud) ? session : undefined
@@ -36,7 +40,7 @@ export function getActiveOrcaSessionAccount(): string | null {
 
 /** The active profile's signed-in account, current on every index write; its session may still load. */
 export function getActiveOrcaProfileAccount(): string | null {
-  return active?.profile.cloud?.userId ?? null
+  return getOrcaCloudAuthConfig().configured ? (active?.profile.cloud?.userId ?? null) : null
 }
 
 export function getActiveTeamCapabilities(): OrcaCloudCapabilities | undefined {
@@ -84,6 +88,9 @@ export function getActiveTeamProfileScope():
 }
 
 export function getActiveAgentCliPolicy(): AgentCliPolicy {
+  if (!getOrcaCloudAuthConfig().configured) {
+    return 'member'
+  }
   const cloud = active?.profile.cloud
   const session = getActiveCloudSession()
   if (
