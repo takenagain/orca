@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { dirname, join, normalize } from 'node:path'
+import { posix } from 'node:path'
 
 const policy = JSON.parse(readFileSync('.github/self-hosted-workflows.json', 'utf8'))
 const upstream = JSON.parse(readFileSync('.github/actions/vendor/upstream.json', 'utf8'))
@@ -17,7 +17,7 @@ const workflows = readdirSync(workflowDirectory).filter((file) => /\.ya?ml$/.tes
 const pending = []
 const events = {}
 for (const file of workflows) {
-  const path = join(workflowDirectory, file)
+  const path = posix.join(workflowDirectory, file)
   const data = parse(readFileSync(path, 'utf8'))
   events[file] = data.on
   if (Object.hasOwn(policy.retired, file)) {
@@ -65,13 +65,13 @@ for (let index = 0; index < pending.length; index += 1) {
   for (const reference of references) {
     let target
     if (reference.startsWith('./.github/')) {
-      target = normalize(reference.slice(2))
+      target = posix.normalize(reference.slice(2))
       if (target.startsWith(`${workflowDirectory}/`)) {
         if (Object.hasOwn(policy.retired, target.slice(workflowDirectory.length + 1))) {
           throw new Error(`${file}: active workflow calls retired workflow ${target}`)
         }
       } else if (target.startsWith('.github/actions/')) {
-        target = join(target, 'action.yml')
+        target = posix.join(target, 'action.yml')
       } else {
         throw new Error(`${file}: unsupported relative action ${reference}`)
       }
@@ -82,7 +82,7 @@ for (let index = 0; index < pending.length; index += 1) {
       if (!match || match[2] !== policy.actionCommit) {
         throw new Error(`${file}: action must use the reviewed fork commit: ${reference}`)
       }
-      target = join(match[1], 'action.yml')
+      target = posix.join(match[1], 'action.yml')
       const copy = upstream.find((entry) => target.startsWith(`${entry.path}/`))
       if (!copy || !Object.hasOwn(copy.files, target.slice(copy.path.length + 1))) {
         throw new Error(`${file}: action has no reviewed upstream provenance: ${reference}`)
@@ -98,7 +98,7 @@ for (let index = 0; index < pending.length; index += 1) {
       throw new Error(`${file}: unreviewed action runtime`)
     }
     for (const stage of ['pre', 'main', 'post']) {
-      if (data.runs[stage] && !existsSync(join(dirname(file), data.runs[stage]))) {
+      if (data.runs[stage] && !existsSync(posix.join(posix.dirname(file), data.runs[stage]))) {
         throw new Error(`${file}: missing ${stage} entry point`)
       }
     }
@@ -114,7 +114,7 @@ for (const copy of upstream) {
   }
   for (const [file, expected] of Object.entries(copy.files)) {
     const actual = createHash('sha256')
-      .update(readFileSync(join(copy.path, file)))
+      .update(readFileSync(posix.join(copy.path, file)))
       .digest('hex')
     if (actual !== expected) {
       throw new Error(`${copy.path}/${file}: upstream bytes changed`)
