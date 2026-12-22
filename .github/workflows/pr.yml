@@ -32,6 +32,7 @@ env:
     /src/shared/node-runtime/
     /src/shared/remote-runtime/orcad-distribution/
   ORCA_COMPAT_OLD_RELEASE: '1.4.304'
+  ORCA_COMPAT_OLD_SOURCE_SHA: '4bc25c26e6925c18d440acee96522eb1917e4468'
   ORCA_COMPAT_OLD_RELEASE_SHA512: 'GNKISpvfZtbN1Wu8F5V5NeJxEbJAypSKS/nDnoIk+0pybkJBxKDYPYJ3lVMvlZupdbzZJlciAAxTTtUmwH5J4g=='
 
 jobs:
@@ -885,6 +886,11 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
+
+      - name: Fetch upstream release fixtures
+        run: |
+          git fetch --no-tags --no-filter https://github.com/stablyai/orca.git 'refs/tags/v*:refs/tags/v*'
+          test "$(git rev-parse "v$ORCA_COMPAT_OLD_RELEASE^{commit}")" = "$ORCA_COMPAT_OLD_SOURCE_SHA"
 
       - uses: ./.github/actions/install-node-dependencies
         with:
