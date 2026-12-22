@@ -34,7 +34,7 @@ jobs:
       hit: ${{ steps.validate.outputs.valid }}
     steps:
       - if: ${{ !inputs.disable_cache }}
-        uses: actions/checkout@v6
+        uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           ref: ${{ inputs.ref }}
           filter: blob:none
@@ -54,7 +54,7 @@ jobs:
           persist-credentials: false
       - name: Checkout the workflow policy
         if: ${{ !inputs.disable_cache }}
-        uses: actions/checkout@v6
+        uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           ref: ${{ github.workflow_sha }}
           path: .build/workflow-policy
@@ -71,7 +71,7 @@ jobs:
           ORCAD_RUNTIME_MODE: ${{ inputs.standalone_bun && 'bun' || 'node' }}
         run: echo "key=orcad-qualified-template-v2-$ORCAD_RUNTIME_MODE-$RUNNER_PROFILE-$(git -C .build/workflow-policy rev-parse HEAD:.github)-$(git rev-parse HEAD)-$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
       - if: ${{ !inputs.disable_cache }}
-        uses: actions/cache/restore@v5
+        uses: takenagain/orca/.github/actions/vendor/actions-cache/restore@b3c8b3845d6455467580817b14b048a071cc1734
         id: restore
         continue-on-error: true
         with:
@@ -92,7 +92,7 @@ jobs:
           fi
       - name: Reuse the qualified template in this run
         if: ${{ !inputs.disable_cache && steps.validate.outputs.valid == 'true' }}
-        uses: actions/upload-artifact@v7
+        uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           name: orcad-template
           path: out/orcad-template/
@@ -120,12 +120,12 @@ jobs:
     runs-on: ubuntu-slim
     timeout-minutes: 10
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: takenagain/orca/.github/actions/vendor/actions-download-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           name: orcad-template
           path: out/orcad-template
       # Only the full successful qualification can produce a reusable cache entry.
-      - uses: actions/cache/save@v5
+      - uses: takenagain/orca/.github/actions/vendor/actions-cache/save@b3c8b3845d6455467580817b14b048a071cc1734
         continue-on-error: true
         with:
           path: out/orcad-template

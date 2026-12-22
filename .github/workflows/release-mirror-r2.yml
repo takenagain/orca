@@ -18,7 +18,8 @@ on:
         default: ''
         type: string
       require_bridge_manifests:
-        description: Require byte-identical stable*.yml bridge manifests alongside latest*.yml
+        description: Require byte-identical stable*.yml bridge manifests alongside
+          latest*.yml
         required: false
         default: true
         type: boolean
@@ -34,7 +35,8 @@ on:
         default: ''
         type: string
       require_bridge_manifests:
-        description: Require byte-identical stable*.yml bridge manifests (leave false to backfill pre-bridge tags)
+        description: Require byte-identical stable*.yml bridge manifests (leave false to
+          backfill pre-bridge tags)
         required: false
         default: false
         type: boolean
@@ -46,6 +48,7 @@ concurrency:
 
 jobs:
   mirror:
+    if: github.repository == 'stablyai/orca'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:

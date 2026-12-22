@@ -3,7 +3,6 @@ name: Dev Channel Windows Build
 # Share one independently dispatchable Windows dev build across hourly/adhoc. Adhoc may stage beside Mac and publish after its success. Dev installers are unsigned because SignPath approval waits exceed this cadence. Installed stable/RC publisherName rejects them, requiring one manual entry install; dev builds omit publisherName so later in-app channel changes work. Manual rebuild: dispatch main with channel/tag/ref/version for an existing release.
 
 on:
-  # Duplicate inputs because workflow_call lacks choice UI; validate its free-string channels with the allowlist.
   workflow_call:
     inputs:
       channel:
@@ -46,7 +45,8 @@ on:
           - hourly
           - adhoc
       tag:
-        description: Existing release tag in the channel repo (e.g. v1.4.178-adhoc.20260819010203)
+        description: Existing release tag in the channel repo (e.g.
+          v1.4.178-adhoc.20260819010203)
         required: true
         type: string
       ref:

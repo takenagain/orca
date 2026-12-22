@@ -40,7 +40,7 @@ jobs:
       - name: Parallelize Windows checkout
         shell: bash
         run: git config --global checkout.workers 0
-      - uses: actions/checkout@v6
+      - uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           ref: ${{ inputs.ref || github.sha }}
           persist-credentials: false
@@ -90,13 +90,13 @@ jobs:
         if: always()
         run: node config/scripts/runtime-verification/participation/verify-wsl-e2e-participation.mjs test-results/wsl-results.json
       - name: Upload WSL participation report
-        uses: actions/upload-artifact@v7
+        uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         if: always()
         with:
           name: windows-wsl-participation-report
           path: test-results/wsl-results.json
           retention-days: 3
-      - uses: actions/upload-artifact@v7
+      - uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         if: failure()
         with:
           name: windows-wsl-terminal-traces

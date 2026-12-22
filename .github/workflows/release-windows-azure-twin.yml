@@ -32,7 +32,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'test = non-release proof upload to test/azure-twin/<run_id>/; release = build published stable tag and upload to releases/<tag>/azure/ (+ latest/azure/)'
+        description: test = non-release proof upload to test/azure-twin/<run_id>/;
+          release = build published stable tag and upload to
+          releases/<tag>/azure/ (+ latest/azure/)
         required: true
         type: choice
         default: test
@@ -40,17 +42,20 @@ on:
           - test
           - release
       tag:
-        description: 'release mode only: published stable desktop release tag (e.g. v1.4.310). Must be blank in test mode.'
+        description: 'release mode only: published stable desktop release tag (e.g.
+          v1.4.310). Must be blank in test mode.'
         required: false
         type: string
         default: ''
       source_sha:
-        description: 'test mode only: optional 40-char commit SHA on main (defaults to main HEAD).'
+        description: 'test mode only: optional 40-char commit SHA on main (defaults to
+          main HEAD).'
         required: false
         type: string
         default: ''
       update_latest:
-        description: 'release mode only: advance latest/azure/ when tag is still the latest published stable release at upload time'
+        description: 'release mode only: advance latest/azure/ when tag is still the
+          latest published stable release at upload time'
         required: false
         type: boolean
         default: true
@@ -263,7 +268,7 @@ jobs:
 
   orcad-template:
     needs: preflight
-    if: needs.preflight.result == 'success' && needs.preflight.outputs.already_published != 'true' && needs.preflight.outputs.ships_orcad_template == 'true'
+    if: "${{ github.repository == 'stablyai/orca' && (needs.preflight.result == 'success' && needs.preflight.outputs.already_published != 'true' && needs.preflight.outputs.ships_orcad_template == 'true') }}"
     permissions:
       contents: read
       actions: read
@@ -274,7 +279,7 @@ jobs:
 
   release-javascript:
     needs: preflight
-    if: needs.preflight.result == 'success' && needs.preflight.outputs.already_published != 'true'
+    if: "${{ github.repository == 'stablyai/orca' && (needs.preflight.result == 'success' && needs.preflight.outputs.already_published != 'true') }}"
     permissions:
       contents: read
     uses: ./.github/workflows/release-javascript.yml
@@ -287,10 +292,7 @@ jobs:
 
   build-unsigned:
     needs: preflight
-    if: >-
-      !cancelled() &&
-      needs.preflight.result == 'success' &&
-      needs.preflight.outputs.already_published != 'true'
+    if: "${{ github.repository == 'stablyai/orca' && (!cancelled() && needs.preflight.result == 'success' && needs.preflight.outputs.already_published != 'true') }}"
     runs-on: windows-2022
     timeout-minutes: 90
     outputs:
@@ -680,14 +682,7 @@ jobs:
       - orcad-template
       - release-javascript
       - build-unsigned
-    if: >-
-      !cancelled() &&
-      needs.preflight.result == 'success' &&
-      needs.preflight.outputs.already_published != 'true' &&
-      needs.release-javascript.result == 'success' &&
-      (needs.orcad-template.result == 'success' ||
-        (needs.orcad-template.result == 'skipped' && needs.preflight.outputs.ships_orcad_template == 'false')) &&
-      needs.build-unsigned.result == 'success'
+    if: "${{ github.repository == 'stablyai/orca' && (!cancelled() && needs.preflight.result == 'success' && needs.preflight.outputs.already_published != 'true' && needs.release-javascript.result == 'success' && (needs.orcad-template.result == 'success' ||\n  (needs.orcad-template.result == 'skipped' && needs.preflight.outputs.ships_orcad_template == 'false')) &&\nneeds.build-unsigned.result == 'success') }}"
     runs-on: ubuntu-slim
     timeout-minutes: 15
     permissions:
@@ -891,12 +886,7 @@ jobs:
       - preflight
       - build-unsigned
       - stage-for-approval
-    if: >-
-      !cancelled() &&
-      needs.preflight.result == 'success' &&
-      needs.preflight.outputs.already_published != 'true' &&
-      needs.build-unsigned.result == 'success' &&
-      needs.stage-for-approval.result == 'success'
+    if: "${{ github.repository == 'stablyai/orca' && (!cancelled() && needs.preflight.result == 'success' && needs.preflight.outputs.already_published != 'true' && needs.build-unsigned.result == 'success' && needs.stage-for-approval.result == 'success') }}"
     runs-on: windows-2022
     environment: windows-signing
     timeout-minutes: 60
@@ -1473,11 +1463,7 @@ jobs:
       - preflight
       - stage-for-approval
       - sign-verify
-    if: >-
-      !cancelled() &&
-      needs.preflight.result == 'success' &&
-      needs.preflight.outputs.already_published != 'true' &&
-      needs.sign-verify.result == 'success'
+    if: "${{ github.repository == 'stablyai/orca' && (!cancelled() && needs.preflight.result == 'success' && needs.preflight.outputs.already_published != 'true' && needs.sign-verify.result == 'success') }}"
     concurrency:
       group: release-windows-azure-twin-publish-r2-${{ inputs.mode }}
       cancel-in-progress: false

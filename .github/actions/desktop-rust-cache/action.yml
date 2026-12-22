@@ -36,7 +36,7 @@ runs:
         appendFileSync(process.env.GITHUB_OUTPUT, `files<<EOF\n${files.join('\n')}\nEOF\n`)
         NODE
 
-    - uses: actions/cache/restore@v5
+    - uses: takenagain/orca/.github/actions/vendor/actions-cache/restore@b3c8b3845d6455467580817b14b048a071cc1734
       id: restore
       continue-on-error: true
       with:
@@ -68,7 +68,7 @@ runs:
         else console.log('::warning::Skipping oversized desktop Rust cache')
         NODE
 
-    - uses: actions/cache/save@v5
+    - uses: takenagain/orca/.github/actions/vendor/actions-cache/save@b3c8b3845d6455467580817b14b048a071cc1734
       if: steps.size.outputs.fits == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && steps.restore.outputs.cache-hit != 'true'
       continue-on-error: true
       with:

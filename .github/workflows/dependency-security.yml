@@ -56,7 +56,7 @@ jobs:
         src/packages
         src/shared
     steps:
-      - uses: actions/checkout@v6
+      - uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           ref: ${{ github.workflow_sha }}
           persist-credentials: false
@@ -85,7 +85,7 @@ jobs:
           else
             pnpm check:dependencies
           fi
-      - uses: actions/upload-artifact@v7
+      - uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         if: always()
         with:
           name: dependency-security-javascript
@@ -103,19 +103,19 @@ jobs:
         config
         native
     steps:
-      - uses: actions/checkout@v6
+      - uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           ref: ${{ github.workflow_sha }}
           persist-credentials: false
           # Release calls also extract the candidate tag from this checkout.
           sparse-checkout: ${{ github.event_name == 'pull_request' && inputs.ref == '' && env.ORCA_RUST_PATHS || '' }}
-      - uses: actions/cache@v5
+      - uses: takenagain/orca/.github/actions/vendor/actions-cache@b3c8b3845d6455467580817b14b048a071cc1734
         id: scanner
         with:
           path: ~/.cargo/bin/cargo-deny
-          key: cargo-deny-0.20.2-${{ runner.os }}-${{ runner.arch }}
+          key: cargo-deny-ad2e4bfa0993badcdc05f40041a967f181494886-${{ runner.os }}-${{ runner.arch }}
       - if: steps.scanner.outputs.cache-hit != 'true'
-        run: cargo install cargo-deny --locked --version 0.20.2
+        run: cargo install cargo-deny --git https://github.com/EmbarkStudios/cargo-deny --rev ad2e4bfa0993badcdc05f40041a967f181494886 --locked --version 0.22.3
       - uses: ./.github/actions/prepare-dependency-audit
         if: inputs.ref != ''
         with:
@@ -135,7 +135,7 @@ jobs:
             cargo deny --manifest-path "$manifest" --locked --config "$GITHUB_WORKSPACE/config/cargo-deny.toml" check advisories 2>&1 | tee "$report_dir/$name.log" || status=1
           done
           exit "$status"
-      - uses: actions/upload-artifact@v7
+      - uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         if: always()
         with:
           name: dependency-security-rust

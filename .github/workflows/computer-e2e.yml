@@ -96,7 +96,7 @@ jobs:
         shell: bash
         run: git config --global checkout.workers 0
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           sparse-checkout-cone-mode: false
           sparse-checkout: ${{ github.event_name == 'pull_request' && !github.event.repository.private && env.ORCA_INSTALL_PATHS || '' }}
@@ -165,7 +165,7 @@ jobs:
       ORCA_COMPUTER_E2E: '1'
       ACCESSIBILITY_ENABLED: '1'
     steps:
-      - uses: actions/checkout@v6
+      - uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           persist-credentials: false
       - name: Install Linux computer-use deps
@@ -191,7 +191,7 @@ jobs:
       - name: Parallelize Windows checkout
         shell: bash
         run: git config --global checkout.workers 0
-      - uses: actions/checkout@v6
+      - uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           persist-credentials: false
       - uses: ./.github/actions/install-node-dependencies

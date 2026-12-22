@@ -91,7 +91,7 @@ runs:
         inputs.native-runtime != 'none' && inputs.persist-native-cache != 'false' &&
         !(github.event_name == 'pull_request' && (runner.os == 'Windows' ||
         runner.os == 'Linux' && inputs.native-runtime == 'electron' && runner.environment == 'github-hosted'))
-      uses: actions/cache@v5
+      uses: takenagain/orca/.github/actions/vendor/actions-cache@b3c8b3845d6455467580817b14b048a071cc1734
       with:
         # Post-job saving cannot resolve nested composite step outputs.
         path: |
@@ -114,7 +114,7 @@ runs:
         inputs.native-runtime != 'none' && (inputs.persist-native-cache == 'false' ||
         github.event_name == 'pull_request' && (runner.os == 'Windows' ||
         runner.os == 'Linux' && inputs.native-runtime == 'electron' && runner.environment == 'github-hosted'))
-      uses: actions/cache/restore@v5
+      uses: takenagain/orca/.github/actions/vendor/actions-cache/restore@b3c8b3845d6455467580817b14b048a071cc1734
       with:
         path: ${{ steps.native-cache-scope.outputs.path }}
         key: ${{ steps.native-cache-scope.outputs.key }}

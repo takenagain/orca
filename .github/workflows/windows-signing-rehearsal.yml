@@ -10,12 +10,15 @@ on:
   workflow_dispatch:
     inputs:
       confirm-quota-spend:
-        description: 'PAUSED (SignPath quota nearly exhausted): type "spend-signpath-quota" for real signing, or "dry-run-standin" for zero-spend stand-in mode'
+        description: 'PAUSED (SignPath quota nearly exhausted): type
+          "spend-signpath-quota" for real signing, or "dry-run-standin" for
+          zero-spend stand-in mode'
         required: true
         type: string
         default: ''
       signing-policy-slug:
-        description: SignPath signing policy (or dry-run-standin for zero-spend stand-in mode)
+        description: SignPath signing policy (or dry-run-standin for zero-spend stand-in
+          mode)
         type: choice
         default: test-signing
         options:
@@ -23,12 +26,15 @@ on:
           - release-signing
           - dry-run-standin
       ref:
-        description: 'Exact 40-char current head SHA of an open non-fork PR targeting main in stablyai/orca (required for both test-signing and release-signing)'
+        description: Exact 40-char current head SHA of an open non-fork PR targeting
+          main in stablyai/orca (required for both test-signing and
+          release-signing)
         required: true
         type: string
         default: ''
       version-override:
-        description: 'e2etest version override (required for release-signing, e.g. 1.4.902+e2etest); must carry -e2etest or +e2etest suffix'
+        description: e2etest version override (required for release-signing, e.g.
+          1.4.902+e2etest); must carry -e2etest or +e2etest suffix
         required: false
         type: string
         default: ''
@@ -39,6 +45,7 @@ concurrency:
 
 jobs:
   quota-gate:
+    if: github.repository == 'stablyai/orca'
     runs-on: ubuntu-slim
     timeout-minutes: 10
     permissions:
@@ -219,6 +226,7 @@ jobs:
   # Ship the same qualified template as release-cut so the reseal over SignPath-rewritten binaries is rehearsed too.
   # Disable cache restore and save so credentialed signing builds never reuse or pollute template caches.
   orcad-template:
+    if: github.repository == 'stablyai/orca'
     needs: quota-gate
     permissions:
       contents: read
@@ -233,6 +241,7 @@ jobs:
   # Secretless build job: builds from resolved_sha without SignPath or Slack credentials and uploads
   # SHA-256-bound artifacts consumed by sign-and-verify on a fresh runner pinned to trusted main.
   build-unsigned:
+    if: github.repository == 'stablyai/orca'
     needs:
       - quota-gate
       - orcad-template
@@ -582,6 +591,7 @@ jobs:
   # Credentialed signing job: checks out ONLY trusted main (github.sha), verifies SHA-256 of every
   # byte from build-unsigned by exact artifact ID, then submits to SignPath and verifies signatures.
   sign-and-verify:
+    if: github.repository == 'stablyai/orca'
     needs:
       - quota-gate
       - build-unsigned
@@ -2087,6 +2097,7 @@ jobs:
   # Secretless post-signing verification: silently installs the signed installer on a clean runner
   # with zero credentials to verify the installed Uninstall Orca.exe digest and signature.
   verify-installed-uninstaller:
+    if: github.repository == 'stablyai/orca'
     needs:
       - quota-gate
       - sign-and-verify
@@ -2166,9 +2177,7 @@ jobs:
       - quota-gate
       - sign-and-verify
       - verify-installed-uninstaller
-    if: >-
-      always() && inputs.signing-policy-slug == 'release-signing' &&
-      (needs.sign-and-verify.result == 'failure' || needs.verify-installed-uninstaller.result == 'failure')
+    if: "${{ github.repository == 'stablyai/orca' && (always() && inputs.signing-policy-slug == 'release-signing' && (needs.sign-and-verify.result == 'failure' || needs.verify-installed-uninstaller.result == 'failure')) }}"
     runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions: {}

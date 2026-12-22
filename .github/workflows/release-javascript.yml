@@ -36,7 +36,7 @@ jobs:
       supported: ${{ steps.source.outputs.supported }}
       source_sha: ${{ steps.source.outputs.sha }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           ref: ${{ inputs.ref }}
           persist-credentials: false
@@ -77,7 +77,7 @@ jobs:
         id: webkit-install
         background: true
         if: steps.source.outputs.supported == 'true' && !inputs.dev_build && hashFiles('.github/actions/check-mobile-web-session/action.yml') != ''
-        uses: nick-fields/retry@v4
+        uses: takenagain/orca/.github/actions/vendor/nick-fields-retry@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           timeout_minutes: 5
           max_attempts: 3
@@ -120,7 +120,7 @@ jobs:
       - name: Download the verified mobile export and matching source maps
         id: mobile-export
         if: steps.source.outputs.supported == 'true' && steps.source.outputs.build == 'build:release:javascript:desktop' && github.run_attempt == 1
-        uses: actions/download-artifact@v8
+        uses: takenagain/orca/.github/actions/vendor/actions-download-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         continue-on-error: true
         with:
           pattern: 'orcad-mobile-web-{bundle,sourcemaps-${{ steps.source.outputs.sha }}}'
@@ -177,7 +177,7 @@ jobs:
           fi
           node "$RELEASE_JAVASCRIPT_ARTIFACT" pack
 
-      - uses: actions/upload-artifact@v7
+      - uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         if: steps.source.outputs.supported == 'true'
         with:
           name: release-javascript

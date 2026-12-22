@@ -74,7 +74,7 @@ jobs:
       unit_shard_count: ${{ steps.unit_matrix.outputs.count }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           # Fetch 50 commits for merge HEAD^1 diffs instead of all 8127 refs (~20s); sparse ~7-file blob:none checkout avoids materialization/refetch (9.5s→1.6s).
           fetch-depth: 50
@@ -87,6 +87,9 @@ jobs:
             /.github/scripts/check-root-directory-entries.mjs
             /.github/scripts/check-required-pr-context.mjs
             /.github/scripts/check-pull-request-job-timeouts.mjs
+            /.github/scripts/check-self-hosted-actions.mjs
+            /.github/self-hosted-workflows.json
+            /.github/actions/
             /.github/workflows/
             /config/.bun-version
             /config/bun-aot-policy/
@@ -116,7 +119,7 @@ jobs:
         run: node config/scripts/static-analysis/repository-layout/check-readme-local-links.mjs
 
       - name: Set up Bun for required workflow validation
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        uses: takenagain/orca/.github/actions/vendor/oven-sh-setup-bun@b3c8b3845d6455467580817b14b048a071cc1734 # v2.2.0
         with:
           bun-version-file: config/.bun-version
           no-cache: true
@@ -126,6 +129,9 @@ jobs:
 
       - name: Check PR job time limits
         run: bun .github/scripts/check-pull-request-job-timeouts.mjs
+
+      - name: Check self-hosted workflow dependency policy
+        run: bun .github/scripts/check-self-hosted-actions.mjs
 
       - name: Validate Bun AOT rollout policy files
         env:
@@ -235,7 +241,7 @@ jobs:
     steps:
       - &preflight_checkout
         name: Checkout
-        uses: actions/checkout@v6
+        uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           fetch-depth: 50
           persist-credentials: false
@@ -255,7 +261,7 @@ jobs:
         id: node18_runtime
         if: needs.code_paths.outputs.managed_hook_node18 == 'true'
         continue-on-error: true
-        uses: actions/setup-node@v6
+        uses: takenagain/orca/.github/actions/vendor/actions-setup-node@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           node-version: '18'
           package-manager-cache: false
@@ -286,7 +292,7 @@ jobs:
 
       # Bun 1.4.3 introduces the compiler used by this job.
       - name: Set up Bun for preflight checks
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        uses: takenagain/orca/.github/actions/vendor/oven-sh-setup-bun@b3c8b3845d6455467580817b14b048a071cc1734 # v2.2.0
         with:
           bun-version-file: config/.bun-version
           no-cache: true
@@ -432,7 +438,7 @@ jobs:
         if: steps.shadow-plan.outcome == 'success'
         continue-on-error: true
         timeout-minutes: 1
-        uses: actions/upload-artifact@v7
+        uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           name: unit-shadow-plan-attempt-${{ github.run_attempt }}
           path: ci-shards/unit-selection.json
@@ -508,7 +514,7 @@ jobs:
 
       # The dependency installer links the pinned Bun binary used by the project runner.
       - name: Restore main typecheck cache
-        uses: actions/cache/restore@v5
+        uses: takenagain/orca/.github/actions/vendor/actions-cache/restore@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           path: .cache/typecheck/bun
           key: bun-check-v1-${{ runner.os }}-${{ runner.arch }}-4-${{ hashFiles('config/.bun-version', 'pnpm-lock.yaml', 'config/tsconfig*.json') }}-${{ github.event.pull_request.base.sha }}
@@ -540,7 +546,7 @@ jobs:
 
       # Bun 1.4.3 introduces the compiler used by this job.
       - name: Set up Bun for preflight checks
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        uses: takenagain/orca/.github/actions/vendor/oven-sh-setup-bun@b3c8b3845d6455467580817b14b048a071cc1734 # v2.2.0
         with:
           bun-version-file: config/.bun-version
           no-cache: true
@@ -626,7 +632,7 @@ jobs:
           node-version: '24'
 
       - name: Set up Bun for preflight checks
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        uses: takenagain/orca/.github/actions/vendor/oven-sh-setup-bun@b3c8b3845d6455467580817b14b048a071cc1734 # v2.2.0
         with:
           bun-version-file: config/.bun-version
           no-cache: true
@@ -692,12 +698,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           persist-credentials: false
 
       # The generator uses Node built-ins and installs its own upstream toolchain.
-      - uses: actions/setup-node@v6
+      - uses: takenagain/orca/.github/actions/vendor/actions-setup-node@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           node-version-file: package.json
           check-latest: true
@@ -732,7 +738,7 @@ jobs:
     steps:
       - &shallow_checkout
         name: Checkout
-        uses: actions/checkout@v6
+        uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -799,7 +805,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           persist-credentials: false
           # Include the root pnpm workspaces, shared browser sources and both install actions.
@@ -823,7 +829,7 @@ jobs:
       - name: Install WebKit
         id: webkit-install
         background: true
-        uses: nick-fields/retry@v4
+        uses: takenagain/orca/.github/actions/vendor/nick-fields-retry@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           timeout_minutes: 5
           max_attempts: 3
@@ -840,7 +846,7 @@ jobs:
         if: github.run_attempt == 1 && (needs.code_paths.outputs.package == 'true' || needs.code_paths.outputs.package_windows == 'true')
         id: share-mobile
         background: true
-        uses: actions/upload-artifact@v7
+        uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         continue-on-error: true
         with: &package_mobile_artifact
           name: pr-package-mobile-web
@@ -873,7 +879,7 @@ jobs:
     steps:
       # Fetch tags/full history for newest-release skew; shallow unit shards cannot supply it.
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           # Requested historical snapshots acquire their blobs before timed extraction.
           fetch-depth: 0
@@ -948,7 +954,7 @@ jobs:
 
       # The platform warmup seeds this on main.
       - name: Cache electron-builder downloads
-        uses: actions/cache/restore@v5
+        uses: takenagain/orca/.github/actions/vendor/actions-cache/restore@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           path: ~/.cache/electron-builder
           key: electron-builder-linux-${{ steps.eb-versions.outputs.versions }}
@@ -1061,7 +1067,7 @@ jobs:
       # Linux is the producer only when the dedicated mobile job isn't selected.
       - name: Share mobile web bundle with Windows
         if: needs.code_paths.outputs.mobile_web_app != 'true' && needs.code_paths.outputs.package_windows == 'true' && github.run_attempt == 1
-        uses: actions/upload-artifact@v7
+        uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         continue-on-error: true
         with: *package_mobile_artifact
 
@@ -1078,7 +1084,7 @@ jobs:
       - name: Download the mobile web bundle
         id: shared-mobile
         if: needs.code_paths.outputs.mobile_web_app == 'true' && github.run_attempt == 1
-        uses: actions/download-artifact@v8
+        uses: takenagain/orca/.github/actions/vendor/actions-download-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         continue-on-error: true
         with: &package_mobile_download
           name: pr-package-mobile-web
@@ -1153,7 +1159,7 @@ jobs:
           ls -l dist/orca-linux.AppImage "$deb" "$rpm"
 
       # Kept briefly so a reviewer can run this exact AppImage on a real Linux desktop.
-      - uses: actions/upload-artifact@v7
+      - uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           name: orca-linux-appimage-${{ github.event.pull_request.head.sha }}
           path: dist/orca-linux.AppImage
@@ -1238,7 +1244,7 @@ jobs:
         run: node -p "const d = require('./package.json').devDependencies; 'versions=electron' + d.electron + '-builder' + d['electron-builder']" >> "$GITHUB_OUTPUT"
 
       - name: Cache electron-builder downloads
-        uses: actions/cache/restore@v5
+        uses: takenagain/orca/.github/actions/vendor/actions-cache/restore@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           path: |
             ~\AppData\Local\electron\Cache
@@ -1302,7 +1308,7 @@ jobs:
       - name: Download the mobile web bundle
         id: shared-mobile
         if: (needs.code_paths.outputs.mobile_web_app == 'true' || needs.code_paths.outputs.package == 'true') && github.run_attempt == 1
-        uses: actions/download-artifact@v8
+        uses: takenagain/orca/.github/actions/vendor/actions-download-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         continue-on-error: true
         with: *package_mobile_download
 
@@ -1345,7 +1351,7 @@ jobs:
     with:
       # The synthetic pull-request merge ref can disappear while this reusable
       # workflow is queued. The head SHA is immutable and works for every PR.
-      ref: ${{ github.event.pull_request.head.sha }}
+      ref: ${{ github.sha }}
       test_files: ${{ needs.code_paths.outputs.test_files }}
       build_orcad: ${{ needs.code_paths.outputs.e2e_build_orcad == 'true' }}
       layout_cache_oracle: ${{ needs.code_paths.outputs.e2e_layout_cache_oracle == 'true' }}
@@ -1360,7 +1366,7 @@ jobs:
       contents: read
     uses: ./.github/workflows/windows-wsl-e2e.yml
     with:
-      ref: ${{ github.event.pull_request.head.sha }}
+      ref: ${{ github.sha }}
 
   # Install like developers’ global virtual store in empty HOME/store; hoisting or stray dependencies can mask undeclared imports.
   dependency_isolation:
@@ -1386,11 +1392,11 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v6
+      - uses: takenagain/orca/.github/actions/vendor/actions-setup-node@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           node-version-file: package.json
           check-latest: true

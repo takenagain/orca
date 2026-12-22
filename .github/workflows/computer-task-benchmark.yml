@@ -41,7 +41,7 @@ jobs:
       ACCESSIBILITY_ENABLED: '1'
     steps:
       - &checkout
-        uses: actions/checkout@v6
+        uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -104,14 +104,14 @@ jobs:
             fi
           '
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           name: computer-task-linux-${{ matrix.target }}
           path: out/task-linux-${{ matrix.target }}
           if-no-files-found: warn
 
       - if: always() && matrix.target == 'electron'
-        uses: actions/upload-artifact@v4
+        uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           name: computer-typing-linux-electron
           path: out/typing-linux-electron
@@ -131,7 +131,7 @@ jobs:
     steps:
       - *checkout
       - *baseline
-      - uses: actions/setup-python@v6
+      - uses: takenagain/orca/.github/actions/vendor/actions-setup-python@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           python-version: '3.12'
       - name: Download and verify pinned cua-driver
@@ -165,7 +165,7 @@ jobs:
             --electron "$env:RUNNER_TEMP\electron\node_modules\electron\dist\electron.exe" `
             --out "out/task-windows-$env:BENCH_TARGET" --n 3 --budget 1800
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           name: computer-task-windows-${{ matrix.target }}
           path: out/task-windows-${{ matrix.target }}

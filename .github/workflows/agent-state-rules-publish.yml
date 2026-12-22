@@ -5,14 +5,16 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'publish-next builds from main and publishes to next; promote-stable copies the next file to stable'
+        description: publish-next builds from main and publishes to next; promote-stable
+          copies the next file to stable
         required: true
         type: choice
         options:
           - publish-next
           - promote-stable
       bundled_only:
-        description: 'publish-next: tell apps to fall back to the rules they shipped with; promote-stable then carries it to stable'
+        description: 'publish-next: tell apps to fall back to the rules they shipped
+          with; promote-stable then carries it to stable'
         required: false
         type: boolean
         default: false
@@ -26,7 +28,7 @@ concurrency:
 
 jobs:
   publish-next:
-    if: github.ref == 'refs/heads/main' && inputs.action == 'publish-next'
+    if: "${{ github.repository == 'stablyai/orca' && (github.ref == 'refs/heads/main' && inputs.action == 'publish-next') }}"
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: agent-state-rules
@@ -48,7 +50,7 @@ jobs:
           node config/scripts/release/agent-state-rules/agent-state-rules-bundle.mjs publish-next "${flags[@]}"
 
   promote-stable:
-    if: github.ref == 'refs/heads/main' && inputs.action == 'promote-stable'
+    if: "${{ github.repository == 'stablyai/orca' && (github.ref == 'refs/heads/main' && inputs.action == 'promote-stable') }}"
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: agent-state-rules
