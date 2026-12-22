@@ -1,4 +1,5 @@
 # CRLF shebangs break Vite's SSR transform.
+/.github/actions/vendor/** -text -diff linguist-vendored=true
 /config/scripts/**/*.mjs text eol=lf
 # Git Bash reads this script on Windows packaging and WSL runners.
 /.github/actions/install-node-dependencies/complete-checkout.sh text eol=lf
