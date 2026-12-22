@@ -36,9 +36,13 @@ on:
         description: Build standalone Bun zero-Node server tarball when building a host slot
         type: boolean
         default: false
+      arm64_only:
+        description: Package only the Linux arm64 server slot
+        type: boolean
+        default: false
     outputs:
       packed:
-        description: "'true' when both tarballs were packed and passed the smoke"
+        description: "'true' when the selected tarballs were packed and passed the smoke"
         value: ${{ jobs.package.outputs.packed }}
 
 permissions:
@@ -54,11 +58,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - arch: x64
-            runner: ubuntu-24.04
-          - arch: arm64
-            runner: ubuntu-24.04-arm
+        include: ${{ fromJSON(inputs.arm64_only && '[{"arch":"arm64","runner":"ubuntu-24.04-arm"}]' || '[{"arch":"x64","runner":"ubuntu-24.04"},{"arch":"arm64","runner":"ubuntu-24.04-arm"}]') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     permissions:

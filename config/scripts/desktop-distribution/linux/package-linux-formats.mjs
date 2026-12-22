@@ -62,9 +62,18 @@ function runElectronBuilder(args, environment) {
 export async function packageLinuxFormats({
   preparedDirectory = resolve('dist/linux-unpacked'),
   outputDirectory = resolve('dist'),
+  formats: selectedFormats = formats,
   prepareAppImageTools = preparePrAppImageTools,
   runBuilder = runElectronBuilder
 } = {}) {
+  if (
+    !Array.isArray(selectedFormats) ||
+    selectedFormats.length === 0 ||
+    new Set(selectedFormats).size !== selectedFormats.length ||
+    selectedFormats.some((format) => !formats.includes(format))
+  ) {
+    throw new Error('Package formats must be a nonempty, unique subset of AppImage,deb,rpm')
+  }
   const marker = join(preparedDirectory, 'resources/package-type')
   if (readFileSync(marker, 'utf8') !== 'AppImage') {
     throw new Error('Expected a fresh Linux directory build with its AppImage package marker')
@@ -74,7 +83,7 @@ export async function packageLinuxFormats({
   const staging = mkdtempSync(join(outputDirectory, '.linux-package-formats-'))
   try {
     const results = await Promise.allSettled(
-      formats.map(async (format) => {
+      selectedFormats.map(async (format) => {
         const startedFormatAt = performance.now()
         const appDirectory = join(staging, format, 'app')
         const formatOutput = join(staging, format, 'artifacts')
@@ -106,7 +115,7 @@ export async function packageLinuxFormats({
     )
     const failures = results.flatMap((result, index) =>
       result.status === 'rejected'
-        ? [new Error(`${formats[index]} packaging failed`, { cause: result.reason })]
+        ? [new Error(`${selectedFormats[index]} packaging failed`, { cause: result.reason })]
         : []
     )
     if (failures.length > 0) {
@@ -142,5 +151,8 @@ if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(import.met
   if (process.platform !== 'linux' || process.arch !== 'x64') {
     throw new Error('PR Linux packaging requires a Linux x64 host')
   }
-  await packageLinuxFormats()
+  const index = process.argv.indexOf('--formats')
+  await packageLinuxFormats({
+    formats: index === -1 ? undefined : (process.argv[index + 1] ?? '').split(',').filter(Boolean)
+  })
 }

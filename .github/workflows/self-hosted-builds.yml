@@ -35,28 +35,37 @@ jobs:
           no-cache: true
       - run: bun .github/scripts/check-self-hosted-actions.mjs
 
-  template:
-    needs: policy
-    if: github.repository == 'takenagain/orca'
-    uses: ./.github/workflows/qualified-orcad-template.yml
-    with:
-      ref: ${{ github.sha }}
-
   server:
-    needs: template
+    needs: policy
     uses: ./.github/workflows/orca-server-artifact.yml
     with:
       ref: ${{ github.sha }}
-      template_artifact: orcad-template
+      arm64_only: true
 
-  linux:
-    needs: template
-    name: Linux x64 desktop validation
-    runs-on: ubuntu-24.04
+  desktop:
+    needs: policy
+    name: ${{ matrix.platform }} ${{ matrix.arch }} desktop validation
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux
+            arch: x64
+            runner: ubuntu-24.04
+            app_dir: dist/squashfs-root
+            package_glob: '*.AppImage'
+          - platform: macos
+            arch: arm64
+            runner: macos-15
+            app_dir: dist/mac-arm64/Orca.app
+            package_glob: '*.zip'
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     env:
-      ORCA_REQUIRE_ORCAD_TEMPLATE: '1'
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      CSC_NAME: '-'
+      ORCA_COMPUTER_MACOS_SIGN_IDENTITY: '-'
+      NODE_OPTIONS: ${{ matrix.platform == 'macos' && '--max-old-space-size=4096' || '' }}
     steps:
       - uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
@@ -68,45 +77,59 @@ jobs:
             pnpm-lock.yaml
             mobile/pnpm-lock.yaml
       - uses: ./.github/actions/install-mobile-dependencies
-      - uses: takenagain/orca/.github/actions/vendor/actions-download-artifact@b3c8b3845d6455467580817b14b048a071cc1734
-        with:
-          name: orcad-template
-          path: out/orcad-template
       - name: Install Linux packaging tools
+        if: runner.os == 'Linux'
         run: |
           bash .github/scripts/prepare-ubuntu-apt.sh
           sudo apt-get update
-          sudo apt-get install -y python3-gi gir1.2-atspi-2.0 at-spi2-core xclip xdotool rpm cpio
+          sudo apt-get install -y python3-gi gir1.2-atspi-2.0 at-spi2-core xclip xdotool
       - uses: ./.github/actions/prepare-wayland-clipboard
-      - name: Build desktop
+        if: runner.os == 'Linux'
+      - name: Build host desktop and required native inputs
         run: |
           pnpm run build:release
           pnpm run ensure:electron-runtime
-      - name: Package Linux desktop without publishing
+      - name: Package shared Linux AppImage without publishing
+        if: runner.os == 'Linux'
         run: |
           pnpm exec electron-builder --config config/electron-builder.config.cjs --linux dir --x64 --publish never
-          node config/scripts/desktop-distribution/linux/package-linux-formats.mjs
+          node config/scripts/desktop-distribution/linux/package-linux-formats.mjs --formats AppImage
+          (cd dist && ./orca-linux.AppImage --appimage-extract)
+          file dist/squashfs-root/orca-ide | grep 'ELF 64-bit.*x86-64'
+      - name: Package ad-hoc signed Mac arm64 validation archive
+        if: runner.os == 'macOS'
+        run: |
+          pnpm exec electron-builder --config config/electron-builder.config.cjs --mac zip --arm64 --publish never --config.mac.identity=- --config.mac.hardenedRuntime=false --config.mac.notarize=false
+          codesign --verify --deep --strict dist/mac-arm64/Orca.app
+          test "$(lipo -archs dist/mac-arm64/Orca.app/Contents/MacOS/Orca)" = arm64
       - name: Smoke packaged CLI
-        run: node config/scripts/desktop-distribution/runtime-verification/smoke-packaged-cli.mjs --app-dir=dist/linux-unpacked
-      - name: Record built commit and checksums
+        run: node config/scripts/desktop-distribution/runtime-verification/smoke-packaged-cli.mjs --app-dir="${{ matrix.app_dir }}"
+      - name: Verify Linux native runtime on the glibc floor
+        if: runner.os == 'Linux'
+        run: node config/scripts/desktop-distribution/runtime-verification/run-linux-packaged-node-pty-floor-smoke.mjs --app-dir dist/squashfs-root
+      - name: Record built commit, architecture and checksums
         env:
           BUILT_SHA: ${{ github.sha }}
           WORKFLOW_SHA: ${{ github.workflow_sha }}
+          TARGET_ARCH: ${{ matrix.arch }}
         run: |
           test "$(git rev-parse HEAD)" = "$BUILT_SHA"
-          printf 'source=%s\nworkflow=%s\nrun=%s/%s/actions/runs/%s\n' \
-            "$BUILT_SHA" "$WORKFLOW_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > dist/BUILD-COMMIT.txt
+          test "$(node -p process.arch)" = "$TARGET_ARCH"
+          printf 'source=%s\nworkflow=%s\nrun=%s/%s/actions/runs/%s\narchitecture=%s\n' \
+            "$BUILT_SHA" "$WORKFLOW_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$TARGET_ARCH" > dist/BUILD-COMMIT.txt
           printf 'purpose=validation-only; upstream desktop updater present; do not distribute\n' >> dist/BUILD-COMMIT.txt
-          echo 'Desktop artifacts are for validation only and retain the upstream updater. Do not distribute them as a self-hosted release.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Desktop artifacts are validation-only and retain the upstream updater. Do not distribute them as a self-hosted release.' >> "$GITHUB_STEP_SUMMARY"
           cd dist
-          sha256sum ./*.AppImage ./*.deb ./*.rpm > SHA256SUMS
+          if [ "$RUNNER_OS" = Linux ]; then
+            sha256sum ./*.AppImage > SHA256SUMS
+          else
+            shasum -a 256 ./*.zip > SHA256SUMS
+          fi
       - uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         with:
-          name: validation-only-desktop-linux-x64-${{ github.sha }}
+          name: validation-only-desktop-${{ matrix.platform }}-${{ matrix.arch }}-${{ github.sha }}
           path: |
-            dist/*.AppImage
-            dist/*.deb
-            dist/*.rpm
+            dist/${{ matrix.package_glob }}
             dist/BUILD-COMMIT.txt
             dist/SHA256SUMS
           if-no-files-found: error
