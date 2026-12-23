@@ -1,3 +1,4 @@
+import '../orca-profiles/cloud-auth/configured-cloud.test-fixture'
 // The invite wake through the real wiring: the sign-in refresh's wake token, the share list read with
 // the sign-in token, the socket it offers, and the share list's idle read stopping while it is up.
 import { mkdtempSync, rmSync } from 'node:fs'

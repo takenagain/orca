@@ -12,6 +12,11 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { useOrcaCloudSignedOut } from './orca-cloud-signed-out'
 import { appStoreActions } from '@/store/actions'
+import {
+  ORCA_ACCOUNT_AVAILABLE,
+  ORCA_ACCOUNT_UNAVAILABLE_MESSAGE
+} from '../../../../shared/orca-profiles/orca-account-build'
+import { OrcaAccountUnavailable } from '../orca-profiles/OrcaAccountUnavailable'
 
 /** Runs `work` with `busy` set true until it settles, however it ends. */
 async function whileBusy(setBusy: (busy: boolean) => void, work: () => Promise<unknown>) {
@@ -77,11 +82,17 @@ export function OrcaCloudSignInButton({
   onSignedIn?: () => unknown
 }): React.JSX.Element {
   const { start, busy } = useSignInThen(onSignedIn)
+  if (!ORCA_ACCOUNT_AVAILABLE) {
+    return <OrcaAccountUnavailable />
+  }
   return <SignInButton {...props} busy={busy} onClick={start} />
 }
 
 /** "<what> connects through Orca Cloud. Sign in to Orca to continue." */
 export function orcaCloudSignInReason(what: 'slack' | 'github' | 'linear' | 'discord'): string {
+  if (!ORCA_ACCOUNT_AVAILABLE) {
+    return ORCA_ACCOUNT_UNAVAILABLE_MESSAGE
+  }
   switch (what) {
     case 'slack':
       return translate(
@@ -126,6 +137,9 @@ export function OrcaCloudSignInDialogBody({
 }): React.JSX.Element {
   const t = useTranslate()
   const { start, busy } = useSignInThen(onSignedIn, onSignInStart)
+  if (!ORCA_ACCOUNT_AVAILABLE) {
+    return <OrcaAccountUnavailable />
+  }
   return (
     <>
       <DialogHeader>
@@ -181,6 +195,9 @@ export function OrcaCloudSignInGate({
 }): React.JSX.Element {
   const needsSignIn = useOrcaCloudSignedOut(hostId)
   const [resuming, setResuming] = useState(false)
+  if (!ORCA_ACCOUNT_AVAILABLE) {
+    return <>{frame(<OrcaAccountUnavailable />)}</>
+  }
   if (!needsSignIn && !resuming) {
     return <>{children}</>
   }
@@ -217,6 +234,9 @@ export function OrcaCloudSignInLine({
   const waiting = useAppStoreKey('orcaProfileSignInProgress', (orcaProfileSignInProgress) =>
     Boolean(orcaProfileSignInProgress?.link)
   )
+  if (!ORCA_ACCOUNT_AVAILABLE) {
+    return <OrcaAccountUnavailable />
+  }
   if (waiting) {
     return <OrcaSignInWaitNotice className={className} />
   }
@@ -246,6 +266,12 @@ export function signedOutConnectorFace(): {
   description: string
   status: { label: string; tone: 'neutral' }
 } {
+  if (!ORCA_ACCOUNT_AVAILABLE) {
+    return {
+      description: ORCA_ACCOUNT_UNAVAILABLE_MESSAGE,
+      status: { label: translate('selfHosted.account.unavailable', 'Unavailable'), tone: 'neutral' }
+    }
+  }
   return {
     description: translate('bots.cloudSignIn.paused', 'Paused while signed out'),
     status: { label: translate('bots.cloudSignIn.needsSignIn', 'Needs sign-in'), tone: 'neutral' }

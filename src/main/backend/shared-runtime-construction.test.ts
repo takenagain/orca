@@ -1,3 +1,4 @@
+import '../orca-profiles/cloud-auth/configured-cloud.test-fixture'
 import { describe, expect, it, vi } from 'vitest'
 import { AgentHookServer } from '../agent-hooks/server/agent-hook-server'
 import { StatsCollector } from '../stats/collector'

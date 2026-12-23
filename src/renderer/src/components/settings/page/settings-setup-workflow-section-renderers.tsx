@@ -19,6 +19,8 @@ import { getSettingsHostServerName, type SettingsRenderContext } from './setting
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { WorkspaceCleanupSettingsPane } from '../workspace-cleanup/WorkspaceCleanupSettingsPane'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
+import { OrcaAccountUnavailable } from '../../orca-profiles/OrcaAccountUnavailable'
+import { ORCA_ACCOUNT_AVAILABLE } from '../../../../../shared/orca-profiles/orca-account-build'
 
 export function renderOrcaAccountSettingsSection(
   context: SettingsRenderContext,
@@ -26,6 +28,9 @@ export function renderOrcaAccountSettingsSection(
 ): React.JSX.Element | null {
   const { model, navigation, view } = context
   const serverName = getSettingsHostServerName(model, t)
+  if (!ORCA_ACCOUNT_AVAILABLE) {
+    return null
+  }
   return model.showDesktopOnlySettings ? (
     <SettingsSection
       id="orca-account"
@@ -227,7 +232,9 @@ export function renderArtifactsSettingsSection(
       )}
       searchEntries={navigation.getSectionSearchEntries('artifacts')}
     >
-      {view.isSectionMounted('artifacts') ? (
+      {!ORCA_ACCOUNT_AVAILABLE ? (
+        <OrcaAccountUnavailable />
+      ) : view.isSectionMounted('artifacts') ? (
         <ArtifactsSettingsPane
           hostScope={model.settingsHostScope}
           settings={model.settings}
@@ -257,7 +264,9 @@ export function renderShareSkillsSettingsSection(
       )}
       searchEntries={navigation.getSectionSearchEntries('share-skills')}
     >
-      {view.isSectionMounted('share-skills') ? (
+      {!ORCA_ACCOUNT_AVAILABLE ? (
+        <OrcaAccountUnavailable />
+      ) : view.isSectionMounted('share-skills') ? (
         <ShareSkillsSettingsPane hostScope={context.model.settingsHostScope} />
       ) : null}
     </SettingsSection>

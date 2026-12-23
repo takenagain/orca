@@ -1,4 +1,5 @@
 import React, { useId, useMemo, useRef, useState } from 'react'
+import { ORCA_ACCOUNT_AVAILABLE } from '../../../../shared/orca-profiles/orca-account-build'
 import { Settings } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -70,7 +71,8 @@ export function AppRailAccountMenu({
   const t = useTranslate()
   const signedIn = useAppStoreKey(
     'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) => orcaProfileAuthStatus?.state === 'connected'
+    (orcaProfileAuthStatus) =>
+      ORCA_ACCOUNT_AVAILABLE && orcaProfileAuthStatus?.state === 'connected'
   )
   // A stable store reference, so the rail re-renders only when the auth status changes.
   const cloud = useAppStoreKey(

@@ -1,3 +1,4 @@
+import '../cloud-auth/configured-cloud.test-fixture'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { OrcaManagedPolicyLoadState } from '../../../shared/orca-profiles/orca-managed-policy'
 import type { OrcaCloudSessionExchangeResponse } from './profile-cloud-session-exchange'

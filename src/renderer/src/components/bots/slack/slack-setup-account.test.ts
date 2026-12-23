@@ -2,7 +2,7 @@
 
 import { afterEach, expect, it, vi } from 'vitest'
 import { publishBots, stampBotHost } from '@/lib/bot-catalog-snapshot'
-import { refreshBotHostOrcaAccount } from '@/lib/bot-host-orca-account'
+import { refreshBotHostOrcaAccount, startBotHostSignIn } from '@/lib/bot-host-orca-account'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { useAppStore } from '@/store'
 import type { Bot } from '../../../../../shared/bot-types'
@@ -54,7 +54,7 @@ afterEach(() => {
   vi.resetAllMocks()
 })
 
-it('offers all desktop workspaces using an account read sent after Slack setup starts', async () => {
+it('keeps account-linked workspaces unavailable to remote Slack setup despite stale sign-in state', async () => {
   publishBots([
     { ...localBot, slack: { appId: 'A1', teamId: 'T1' } },
     { ...localBot, id: 'release', slack: { appId: 'A2', teamId: 'T2' } }
@@ -70,11 +70,10 @@ it('offers all desktop workspaces using an account read sent after Slack setup s
   oldRead.resolve(signedOut)
   await earlier
 
-  expect(await step).toMatchObject({
-    kind: 'pick',
-    teamIds: ['T1', 'T2'],
-    sharedAccountId: 'owner'
-  })
+  expect(await step).toEqual({ kind: 'token', reconnect: false, error: null })
+  await expect(startBotHostSignIn(bot.hostId)).rejects.toThrow(
+    'unavailable in this self-hosted build'
+  )
 
   const newRead = Promise.withResolvers<OrcaAccountServerStatus>()
   vi.mocked(callRuntimeRpc).mockReturnValueOnce(newRead.promise)
@@ -85,7 +84,6 @@ it('offers all desktop workspaces using an account read sent after Slack setup s
     undefined,
     undefined
   )
-  await vi.waitFor(() => expect(callRuntimeRpc).toHaveBeenCalledTimes(3))
   useAppStore.setState({
     orcaProfileAuthStatus: { ...desktopAuth, state: 'local', cloud: undefined }
   })
@@ -98,6 +96,7 @@ it('offers all desktop workspaces using an account read sent after Slack setup s
   expect(
     await initialSlackSetupStep(bot, { state: 'not_created' }, undefined, undefined, undefined)
   ).toMatchObject({ kind: 'token' })
+  expect(callRuntimeRpc).not.toHaveBeenCalled()
 })
 
 it.each(['local auth', 'pending host read'] as const)(
@@ -130,7 +129,7 @@ it.each(['local auth', 'pending host read'] as const)(
     await earlier
 
     expect(await step).toMatchObject({ kind: 'token' })
-    expect(rpc).toHaveBeenCalledTimes(earlier ? 1 : 0)
+    expect(rpc).not.toHaveBeenCalled()
   }
 )
 

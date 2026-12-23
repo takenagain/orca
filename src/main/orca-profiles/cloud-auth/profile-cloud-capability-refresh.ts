@@ -20,6 +20,10 @@ export async function refreshCurrentOrcaProfileAuth(
   const active = ensureActiveOrcaProfile(userDataPath)
   const auth = () =>
     getOrcaProfileAuthStatusFromProfile(ensureActiveOrcaProfile(userDataPath), userDataPath)
+  const configState = getOrcaCloudAuthConfig()
+  if (!configState.configured) {
+    return { status: 'unconfigured', auth: auth() }
+  }
   if (!active.profile.cloud) {
     return { status: 'local', auth: auth() }
   }
@@ -34,10 +38,6 @@ export async function refreshCurrentOrcaProfileAuth(
       activeProfileId: result.list.activeProfileId,
       profiles: result.list.profiles
     }
-  }
-  const configState = getOrcaCloudAuthConfig()
-  if (!configState.configured) {
-    return { status: 'unconfigured', auth: auth() }
   }
   try {
     const cloud = active.profile.cloud

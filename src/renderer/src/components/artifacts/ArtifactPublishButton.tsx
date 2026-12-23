@@ -16,6 +16,7 @@ import {
   type PreparedArtifactRequest
 } from './artifact-publish-flow'
 import { OrcaSignInButton, OrcaSignInWaitNotice } from '../orca-profiles/OrcaSignInProgress'
+import { ORCA_ACCOUNT_AVAILABLE } from '../../../../shared/orca-profiles/orca-account-build'
 import { appStoreActions } from '@/store/actions'
 
 type PublishedLinkLookup = {
@@ -49,7 +50,7 @@ export function ArtifactPublishButton({
       open: boolean
       onOpenChange: (open: boolean) => void
     }
-)): React.JSX.Element {
+)): React.JSX.Element | null {
   const t = useTranslate()
   const [ownOpen, setOwnOpen] = useState(false)
   const open = controlledOpen ?? ownOpen
@@ -175,6 +176,9 @@ export function ArtifactPublishButton({
   }
 
   const label = t('auto.components.artifacts.ArtifactPublishButton.a4a49da6af', 'Share as artifact')
+  if (!ORCA_ACCOUNT_AVAILABLE) {
+    return null
+  }
   return (
     <Popover
       open={open}

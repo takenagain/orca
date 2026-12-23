@@ -1,3 +1,4 @@
+import '../../orca-profiles/cloud-auth/configured-cloud.test-fixture'
 import { EventEmitter } from 'node:events'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { BrowserWindow, IpcMainInvokeEvent, WebContents } from 'electron'

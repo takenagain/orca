@@ -2,6 +2,7 @@ import { defineMethod, defineStreamingMethod, type RpcContext } from '../core'
 import { rpcCallerOperationKey } from '../callers/rpc-caller-identity'
 import type { OrcaServerSignIn } from '../../../orca-profiles/orca-server-sign-in'
 import { resolveOrcaServerSignIn } from '../../../orca-profiles/orca-server-sign-in-slot'
+import { ORCA_ACCOUNT_UNAVAILABLE_MESSAGE } from '../../../../shared/orca-profiles/orca-account-build'
 import {
   OrcaAccountSelectOrgParams,
   OrcaAccountSignInCompleteParams,
@@ -17,7 +18,7 @@ let subscriptionSeq = 0
 async function server(): Promise<OrcaServerSignIn> {
   const installed = await resolveOrcaServerSignIn()
   if (!installed) {
-    throw new Error('Signing in to Orca is not available on this host. Update Orca on it.')
+    throw new Error(ORCA_ACCOUNT_UNAVAILABLE_MESSAGE)
   }
   return installed
 }
@@ -114,6 +115,7 @@ export const ORCA_ACCOUNT_METHODS = [
     share: 'not-shared',
     params: OrcaAccountUnsubscribeParams,
     handler: async ({ subscriptionId }, { runtime }) => {
+      await server()
       runtime.cleanupSubscription(subscriptionId)
       return { unsubscribed: true }
     }

@@ -26,8 +26,14 @@ import type {
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
+import type * as OrcaAccountBuild from '../../../../../shared/orca-profiles/orca-account-build'
 import { DiscordSetupMount, useOwnedDiscordSetup } from './DiscordSetupMount'
 
+// Hosted setup retains its upstream proof; orca-cloud-sign-in.self-hosted.test.tsx covers the gate.
+vi.mock('../../../../../shared/orca-profiles/orca-account-build', async (importOriginal) => ({
+  ...(await importOriginal<typeof OrcaAccountBuild>()),
+  ORCA_ACCOUNT_AVAILABLE: true
+}))
 vi.mock('@/runtime/rpc/calls/runtime-rpc-call', async (importOriginal) =>
   (
     await import('@/runtime/workspace-layout/testing/layout-apply-test-transport.test-fixture')

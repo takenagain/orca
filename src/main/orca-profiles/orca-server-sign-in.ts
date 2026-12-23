@@ -17,6 +17,7 @@ import {
   type SignInResult
 } from './orca-server-sign-in-run'
 import { ellipsizeCodeUnits } from '../../shared/text/surrogate-safe-text-slice'
+import { getOrcaCloudAuthConfig } from './cloud-auth/profile-cloud-auth-config'
 
 export type { OrcaServerSignInDeps } from './orca-server-sign-in-run'
 
@@ -128,6 +129,9 @@ export class OrcaServerSignIn {
 
   /** Keeps an idle server's 30-day sliding session alive; a busy one refreshes on demand anyway. */
   startDailyRefresh(): void {
+    if (!getOrcaCloudAuthConfig().configured) {
+      return
+    }
     if (this.dailyRefresh) {
       return
     }

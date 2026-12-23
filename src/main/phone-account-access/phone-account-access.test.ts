@@ -1,5 +1,6 @@
 // A signed-in computer and Orca Cloud, through the real connector link, pairing code maker and device
 // list; the cloud is a fake that holds this computer to the contract's own schemas.
+import '../orca-profiles/cloud-auth/configured-cloud.test-fixture'
 import { createHmac } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'

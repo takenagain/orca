@@ -1,3 +1,4 @@
+import './configured-cloud.test-fixture'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { OrcaCloudSession } from '../cloud-session/profile-cloud-session-store'
 import type { OrcaProfileSummary } from '../../../shared/orca-profiles/orca-profiles'

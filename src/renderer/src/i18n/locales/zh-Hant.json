@@ -2569,9 +2569,7 @@
       "signInFailed": "無法讓你登入主控台",
       "signInFailedDetail": "瀏覽器仍已開啟該頁面。請在該處登入以繼續。"
     },
-    "mobile": {
-      "teamDisabledRelay": "你的團隊已關閉 Orca Relay。請使用區域網路。"
-    },
+    "mobile": {},
     "computerUse": {
       "teamDisabled": "你的團隊已關閉電腦控制。"
     },
@@ -14969,21 +14967,11 @@
           "c64497148a": "右鍵點選貼上剪貼簿內容。按住 Control 鍵點選開啟快顯選單。"
         },
         "MobilePairingConnectionOptions": {
-          "ready": "已就緒",
-          "connecting": "正在連線",
-          "available": "可用",
-          "reconnecting": "正在重新連線",
-          "unavailable": "不可用",
           "pathGroup": "手機存取此電腦的方式",
-          "anywhereTitle": "Orca Relay",
-          "anywhereDescription": "手機可透過行動網路或任意 Wi‑Fi 連線。僅 Relay 需要登入。",
-          "relayUnavailable": "此版本不支援 Orca Relay。請使用區域網路。",
           "signIn": "登入以使用 Relay",
           "signInAgain": "重新登入",
           "localTitle": "區域網路",
           "localDescription": "手機必須連線至此 Wi‑Fi 或透過 Tailscale 連線。無需帳戶。",
-          "retrying": "重試",
-          "relayCell": "中繼單元",
           "relaySignInDetail": "將這台電腦登入 Orca，並透過 Orca 的伺服器轉送手機連線。LAN 無需帳戶。"
         },
         "MobilePairingSetupSection": {
@@ -26608,16 +26596,9 @@
           "offline": "{{host}} 目前離線。請重新連線至 {{host}} 以配對手機。",
           "overview": "你的手機會直接連線至 {{host}}。",
           "pathGroup": "手機連線至 {{host}} 的方式",
-          "relayDescription": "手機可使用行動網路或任意 Wi‑Fi。將使用 {{host}} 的 Orca 帳戶。",
-          "relayNotEntitled": "{{host}} 登入的 Orca 帳戶未包含 Orca Relay。",
-          "relayOnlyNote": "僅限 Relay：{{host}} 僅監聽本機位址，因此你的手機會透過 Orca Relay 連線。",
-          "relaySignedOutTitle": "{{host}} 需要登入 Orca 才能使用 Relay。",
-          "signInHost": "為 {{host}} 登入 Orca",
-          "signInWaiting": "請在瀏覽器中核准登入。確認碼：{{code}}",
           "terminalFallback": "在此之前，請在 {{host}} 的終端機中執行以下指令：",
           "title": "將手機配對至 {{host}}",
-          "updateRequired": "請先更新 {{host}} 上的 Orca，再從這裡配對手機。",
-          "useRelay": "使用 Relay"
+          "updateRequired": "請先更新 {{host}} 上的 Orca，再從這裡配對手機。"
         },
         "remoteHostDescription": "從手機控制 {{host}} 上的終端機與代理程式。"
       },

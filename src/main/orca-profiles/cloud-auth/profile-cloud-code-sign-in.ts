@@ -1,5 +1,5 @@
 import type { ConnectCurrentOrcaProfileResult } from '../../../shared/orca-profiles/orca-profiles'
-import type { OrcaCloudAuthConfig } from './profile-cloud-auth-config'
+import { getOrcaCloudAuthConfig, type OrcaCloudAuthConfig } from './profile-cloud-auth-config'
 import { exchangeOrcaCloudAuthCode } from './profile-cloud-client'
 import { cloudSignInFailure } from './profile-cloud-request-error'
 import { beginCloudConnectAttempt } from './profile-cloud-connect-attempts'
@@ -19,9 +19,12 @@ export async function signInCurrentOrcaProfileWithCode(
   code: OrcaCloudAuthorizationCode,
   guards: CloudSessionCommitGuards = {}
 ): Promise<ConnectCurrentOrcaProfileResult> {
+  const auth = () => getCurrentOrcaProfileAuthStatus(userDataPath)
+  if (!getOrcaCloudAuthConfig().configured) {
+    return { status: 'unconfigured', auth: auth() }
+  }
   const active = ensureActiveOrcaProfile(userDataPath)
   const attempt = beginCloudConnectAttempt()
-  const auth = () => getCurrentOrcaProfileAuthStatus(userDataPath)
   let exchange: Awaited<ReturnType<typeof exchangeOrcaCloudAuthCode>>
   try {
     exchange = await exchangeOrcaCloudAuthCode(config, {

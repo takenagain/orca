@@ -18,6 +18,7 @@ import {
 } from '@/components/sidebar/chrome/help-menu-controller'
 import { refocusTriggerIfFocusLost } from './app-rail-menu-focus'
 import type { AppRailAccount } from './AppRailAccountMenu'
+import { ORCA_ACCOUNT_AVAILABLE } from '../../../../shared/orca-profiles/orca-account-build'
 
 export type AppRailAccountMenuContentProps = {
   account: AppRailAccount | null
@@ -45,7 +46,7 @@ export function AppRailAccountMenuContent({
   const t = useTranslate()
   const canSignIn = useAppStoreKey(
     'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) => orcaProfileAuthStatus?.configured === true
+    (orcaProfileAuthStatus) => ORCA_ACCOUNT_AVAILABLE && orcaProfileAuthStatus?.configured === true
   )
   const reconnect = useAppStoreKey(
     'orcaProfileAuthStatus',

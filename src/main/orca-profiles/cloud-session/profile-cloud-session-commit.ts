@@ -6,7 +6,10 @@ import { hasAllowedOrgMembership } from '../../../shared/orca-profiles/orca-mana
 import { hostCopyEnglish, type HostCopyCode } from '../../../shared/host-copy/host-copy'
 import { getManagedPolicyState } from '../managed-policy/managed-policy-state'
 import { leaveAccount } from '../../phone-account-access/leave-account'
-import type { OrcaCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
+import {
+  getOrcaCloudAuthConfig,
+  type OrcaCloudAuthConfig
+} from '../cloud-auth/profile-cloud-auth-config'
 import { revokeOrcaCloudSession } from '../cloud-auth/profile-cloud-client'
 import {
   cloudConnectLinkEpoch,
@@ -69,6 +72,10 @@ type CommitArgs = {
 export async function commitExchangedCloudSession(
   args: CommitArgs
 ): Promise<CloudSessionCommitOutcome> {
+  const config = getOrcaCloudAuthConfig()
+  if (!config.configured) {
+    return { status: 'refused', error: config.setupMessage }
+  }
   let outcome: CloudSessionCommitOutcome | undefined
   try {
     outcome = installExchangedSession(args)

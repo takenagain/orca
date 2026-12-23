@@ -1,4 +1,5 @@
 // A Relay offer with no direct route to advertise must not widen the listener for it (#36632, #53751).
+import '../../../../orca-profiles/cloud-auth/configured-cloud.test-fixture'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

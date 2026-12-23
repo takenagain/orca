@@ -8,6 +8,7 @@ import { useMountedRef } from '@/hooks/useMountedRef'
 import { cn } from '@/lib/class-names'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
+import { ORCA_ACCOUNT_AVAILABLE } from '../../../../shared/orca-profiles/orca-account-build'
 
 function showCopyError(error: unknown): void {
   console.warn('Could not copy the Orca sign-in link:', error)
@@ -23,13 +24,16 @@ export function OrcaSignInButton({
   ...props
 }: Omit<React.ComponentProps<typeof Button>, 'onClick' | 'type'> & {
   onConnected?: () => void
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const t = useTranslate()
   const connect = appStoreActions.connectCurrentOrcaProfile
   const signingIn = useAppStoreKey('orcaProfileSignInProgress', (orcaProfileSignInProgress) =>
     Boolean(orcaProfileSignInProgress)
   )
   const mountedRef = useMountedRef()
+  if (!ORCA_ACCOUNT_AVAILABLE) {
+    return null
+  }
   return (
     <Button
       {...props}
@@ -67,7 +71,7 @@ export function OrcaSignInWaitNotice({
     'orcaProfileSignInProgress',
     (orcaProfileSignInProgress) => orcaProfileSignInProgress?.link
   )
-  if (!link) {
+  if (!link || !ORCA_ACCOUNT_AVAILABLE) {
     return null
   }
   return (
