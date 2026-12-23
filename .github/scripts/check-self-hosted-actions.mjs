@@ -1,9 +1,10 @@
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { devNull } from 'node:os'
 import { posix } from 'node:path'
 
 const policy = JSON.parse(readFileSync('.github/self-hosted-workflows.json', 'utf8'))
-const upstream = JSON.parse(readFileSync('.github/actions/vendor/upstream.json', 'utf8'))
 const parse = globalThis.Bun?.YAML?.parse
 if (!parse) {
   throw new Error('Run the workflow policy audit with the pinned Bun runtime.')
@@ -11,6 +12,36 @@ if (!parse) {
 if (!/^[a-f0-9]{40}$/.test(policy.actionCommit)) {
   throw new Error('Action commit must be a full SHA.')
 }
+const git = (...args) => execFileSync('git', args, { maxBuffer: 64 * 1024 * 1024 })
+try {
+  git('cat-file', '-e', policy.actionCommit)
+} catch {
+  execFileSync(
+    'git',
+    [
+      'fetch',
+      '--no-tags',
+      '--depth=1',
+      'https://github.com/takenagain/orca.git',
+      policy.actionCommit
+    ],
+    {
+      stdio: 'inherit',
+      env: {
+        ...process.env,
+        GIT_CONFIG_GLOBAL: devNull,
+        GIT_CONFIG_NOSYSTEM: '1',
+        GIT_CONFIG_COUNT: '0',
+        GIT_TERMINAL_PROMPT: '0'
+      }
+    }
+  )
+}
+if (git('cat-file', '-t', policy.actionCommit).toString().trim() !== 'commit') {
+  throw new Error('Action pin must identify a commit.')
+}
+const readProvider = (file) => git('show', `${policy.actionCommit}:${file}`)
+const upstream = JSON.parse(readProvider('.github/actions/vendor/upstream.json').toString())
 
 const workflowDirectory = '.github/workflows'
 const workflows = readdirSync(workflowDirectory).filter((file) => /\.ya?ml$/.test(file))
@@ -32,7 +63,7 @@ for (const file of workflows) {
       }
     }
   } else {
-    pending.push(path)
+    pending.push({ file: path, provider: false, key: path })
   }
 }
 for (const file of Object.keys(policy.retired)) {
@@ -43,11 +74,12 @@ for (const file of Object.keys(policy.retired)) {
 
 const graph = {}
 for (let index = 0; index < pending.length; index += 1) {
-  const file = pending[index]
-  if (Object.hasOwn(graph, file)) {
+  const { file, provider, key } = pending[index]
+  if (Object.hasOwn(graph, key)) {
     continue
   }
-  const data = parse(readFileSync(file, 'utf8'))
+  const read = provider ? readProvider : readFileSync
+  const data = parse(read(file).toString())
   const references = new Set()
   const visit = (value) => {
     if (!value || typeof value !== 'object') {
@@ -61,9 +93,10 @@ for (let index = 0; index < pending.length; index += 1) {
     }
   }
   visit(data)
-  graph[file] = [...references].sort()
+  graph[key] = [...references].sort()
   for (const reference of references) {
     let target
+    let remote = false
     if (reference.startsWith('./.github/')) {
       target = posix.normalize(reference.slice(2))
       if (target.startsWith(`${workflowDirectory}/`)) {
@@ -76,6 +109,7 @@ for (let index = 0; index < pending.length; index += 1) {
         throw new Error(`${file}: unsupported relative action ${reference}`)
       }
     } else {
+      remote = true
       const match = /^takenagain\/orca\/(\.github\/actions\/vendor\/[^@]+)@([a-f0-9]{40})$/.exec(
         reference
       )
@@ -88,18 +122,18 @@ for (let index = 0; index < pending.length; index += 1) {
         throw new Error(`${file}: action has no reviewed upstream provenance: ${reference}`)
       }
     }
-    if (!existsSync(target)) {
+    if (!remote && !existsSync(target)) {
       throw new Error(`${file}: missing dependency ${target}`)
     }
-    pending.push(target)
+    pending.push({ file: target, provider: remote, key: remote ? reference : target })
   }
   if (data.runs && data.runs.using !== 'composite') {
     if (data.runs.using !== 'node24') {
       throw new Error(`${file}: unreviewed action runtime`)
     }
     for (const stage of ['pre', 'main', 'post']) {
-      if (data.runs[stage] && !existsSync(posix.join(posix.dirname(file), data.runs[stage]))) {
-        throw new Error(`${file}: missing ${stage} entry point`)
+      if (data.runs[stage]) {
+        read(posix.join(posix.dirname(file), data.runs[stage]))
       }
     }
   }
@@ -114,7 +148,7 @@ for (const copy of upstream) {
   }
   for (const [file, expected] of Object.entries(copy.files)) {
     const actual = createHash('sha256')
-      .update(readFileSync(posix.join(copy.path, file)))
+      .update(readProvider(posix.join(copy.path, file)))
       .digest('hex')
     if (actual !== expected) {
       throw new Error(`${copy.path}/${file}: upstream bytes changed`)
@@ -126,5 +160,5 @@ if (process.argv[2]) {
   writeFileSync(process.argv[2], `${JSON.stringify({ events, graph }, null, 2)}\n`)
 }
 console.log(
-  `Verified ${Object.keys(graph).length} workflow/action nodes and ${upstream.length} upstream copies; all executable action edges are fork-owned and SHA-pinned.`
+  `Verified ${Object.keys(graph).length} workflow/action nodes and ${upstream.length} upstream distributions at fork commit ${policy.actionCommit}; all executable action edges are fork-owned and SHA-pinned.`
 )
