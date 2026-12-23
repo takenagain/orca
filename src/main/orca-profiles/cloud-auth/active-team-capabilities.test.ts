@@ -1,5 +1,6 @@
 import './configured-cloud.test-fixture'
 import { afterEach, expect, it, vi } from 'vitest'
+import { allowedAgentPermission } from '../../../shared/agent-launch/permissions/agent-full-access-policy'
 import { createDefaultLocalOrcaProfile } from '../../../shared/orca-profiles/orca-profiles'
 import {
   isOrcaCloudTeamFeatureBlocked,
@@ -28,7 +29,7 @@ it('keeps membership policy on the personal account without carrying it across a
   }
   const profile = { ...createDefaultLocalOrcaProfile(1), cloud }
   const capabilities = {
-    flags: { team_settings: true, 'relay.use': false },
+    flags: { team_settings: true, 'relay.use': false, 'agents.fullAccess': false },
     teamPolicy: { orgIds: ['org_a'] },
     refreshedAt: 1
   }
@@ -46,6 +47,7 @@ it('keeps membership policy on the personal account without carrying it across a
 
   observeActiveTeamProfile('/orca', profile)
   expect(isTeamFeatureBlocked(flags.mobileRelay)).toBe(true)
+  expect(allowedAgentPermission('full-access')).toBe('ask')
   expect(
     isOrcaCloudTeamFeatureBlocked(
       {
@@ -62,6 +64,7 @@ it('keeps membership policy on the personal account without carrying it across a
 
   observeActiveTeamProfile('/orca', { ...profile, cloud: { ...cloud, userId: 'user_b' } })
   expect(isTeamFeatureBlocked(flags.mobileRelay)).toBe(false)
+  expect(allowedAgentPermission('full-access')).toBe('full-access')
 })
 
 it('discovers new policies on a connected account and cancels discovery at sign-out', async () => {
