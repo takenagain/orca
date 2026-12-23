@@ -1,19 +1,10 @@
 name: Docs site
 
 on:
-  # Stable desktop releases are the production publication boundary. The
-  # release gate below excludes mobile and prerelease tags from this trigger.
-  release:
-    types: [published]
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
-    paths:
-      - 'docs/site/**'
-      - '.github/workflows/docs.yml'
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Stable desktop release tag to redeploy (vX.Y.Z)'
+        description: Stable desktop release tag to redeploy (vX.Y.Z)
         required: true
         type: string
 
@@ -37,7 +28,7 @@ jobs:
   # including forks.
   check:
     name: Build and test
-    if: github.event_name == 'pull_request' && github.event.pull_request.draft != true
+    if: "${{ github.repository == 'stablyai/orca' && (github.event_name == 'pull_request' && github.event.pull_request.draft != true) }}"
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -211,10 +202,7 @@ jobs:
 
   production:
     name: Production
-    if: >-
-      (github.event_name == 'release' || github.event_name == 'workflow_dispatch') &&
-      needs.release_gate.result == 'success' &&
-      needs.release_gate.outputs.deploy == 'true'
+    if: "${{ github.repository == 'stablyai/orca' && ((github.event_name == 'release' || github.event_name == 'workflow_dispatch') && needs.release_gate.result == 'success' && needs.release_gate.outputs.deploy == 'true') }}"
     needs: release_gate
     runs-on: ubuntu-24.04
     timeout-minutes: 15

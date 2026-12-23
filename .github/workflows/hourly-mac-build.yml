@@ -3,9 +3,6 @@ name: Hourly macOS Dev Build
 # Publish signed/notarized main builds to orca-hourly; notarization preserves TCC grants across updates. PR/release gates own validation. Separate repo avoids hourly tags crowding stable/RC Atom entries. Provision shared HOURLY_RELEASE_APP_ID/private key with setup-hourly-release-token.sh and App write access there. Refresh one-hour token after read-only build; a retry may still outlive it, leaving only an invisible draft whose build number remains reserved until manifests validate.
 
 on:
-  schedule:
-    # Top of every hour. Skipped automatically when main has not moved.
-    - cron: '0 * * * *'
   workflow_dispatch:
     inputs:
       force:
@@ -84,7 +81,7 @@ jobs:
   # Reuse a qualified template when main's commit was already qualified (e.g. force dispatch or prior release/adhoc).
   orcad-template:
     needs: preflight
-    if: needs.preflight.outputs.should_build == 'true'
+    if: "${{ github.repository == 'stablyai/orca' && (needs.preflight.outputs.should_build == 'true') }}"
     permissions:
       contents: read
       actions: read
@@ -96,7 +93,7 @@ jobs:
 
   release-javascript:
     needs: preflight
-    if: needs.preflight.outputs.should_build == 'true'
+    if: "${{ github.repository == 'stablyai/orca' && (needs.preflight.outputs.should_build == 'true') }}"
     uses: ./.github/workflows/release-javascript.yml
     with:
       ref: ${{ needs.preflight.outputs.head_sha }}
@@ -104,7 +101,7 @@ jobs:
 
   prepare-hourly-mac-release:
     needs: preflight
-    if: needs.preflight.outputs.should_build == 'true'
+    if: "${{ github.repository == 'stablyai/orca' && (needs.preflight.outputs.should_build == 'true') }}"
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -217,7 +214,7 @@ jobs:
       - preflight
       - release-javascript
       - prepare-hourly-mac-release
-    if: needs.preflight.outputs.should_build == 'true'
+    if: "${{ github.repository == 'stablyai/orca' && (needs.preflight.outputs.should_build == 'true') }}"
     permissions:
       contents: read
       actions: read
@@ -563,7 +560,7 @@ jobs:
       - preflight
       - prepare-hourly-mac-release
       - build-hourly-mac-arch
-    if: always() && needs.prepare-hourly-mac-release.result == 'success'
+    if: "${{ github.repository == 'stablyai/orca' && (always() && needs.prepare-hourly-mac-release.result == 'success') }}"
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -712,12 +709,7 @@ jobs:
       - prepare-hourly-mac-release
       - orcad-template
       - release-javascript
-    if: >-
-      !cancelled() &&
-      needs.preflight.outputs.should_build == 'true' &&
-      needs.prepare-hourly-mac-release.result == 'success' &&
-      needs.orcad-template.result == 'success' &&
-      needs.release-javascript.result == 'success'
+    if: "${{ github.repository == 'stablyai/orca' && (!cancelled() && needs.preflight.outputs.should_build == 'true' && needs.prepare-hourly-mac-release.result == 'success' && needs.orcad-template.result == 'success' && needs.release-javascript.result == 'success') }}"
     permissions:
       contents: read
       actions: read
@@ -737,10 +729,7 @@ jobs:
       - prepare-hourly-mac-release
       - build-hourly-win
       - build-hourly-mac
-    if: >-
-      !cancelled() &&
-      needs.build-hourly-win.result == 'success' &&
-      needs.build-hourly-mac.outputs.published == 'true'
+    if: "${{ github.repository == 'stablyai/orca' && (!cancelled() && needs.build-hourly-win.result == 'success' && needs.build-hourly-mac.outputs.published == 'true') }}"
     permissions:
       contents: read
       actions: read
@@ -756,12 +745,7 @@ jobs:
       - prepare-hourly-mac-release
       - orcad-template
       - release-javascript
-    if: >-
-      !cancelled() &&
-      needs.preflight.outputs.should_build == 'true' &&
-      needs.prepare-hourly-mac-release.result == 'success' &&
-      needs.orcad-template.result == 'success' &&
-      needs.release-javascript.result == 'success'
+    if: "${{ github.repository == 'stablyai/orca' && (!cancelled() && needs.preflight.outputs.should_build == 'true' && needs.prepare-hourly-mac-release.result == 'success' && needs.orcad-template.result == 'success' && needs.release-javascript.result == 'success') }}"
     permissions:
       contents: read
       actions: read
@@ -778,10 +762,7 @@ jobs:
 
   publish-hourly-linux:
     needs: [prepare-hourly-mac-release, build-hourly-linux, build-hourly-mac-arch]
-    if: >-
-      !cancelled() && github.run_attempt == 1 &&
-      needs.build-hourly-linux.result == 'success' &&
-      needs.build-hourly-mac-arch.result == 'success'
+    if: "${{ github.repository == 'stablyai/orca' && (!cancelled() && github.run_attempt == 1 && needs.build-hourly-linux.result == 'success' && needs.build-hourly-mac-arch.result == 'success') }}"
     permissions:
       contents: read
       actions: read
@@ -799,11 +780,7 @@ jobs:
       - build-hourly-linux
       - build-hourly-mac
       - publish-hourly-linux
-    if: >-
-      !cancelled() && github.run_attempt > 1 &&
-      needs.publish-hourly-linux.result != 'success' &&
-      needs.build-hourly-linux.result == 'success' &&
-      needs.build-hourly-mac.outputs.published == 'true'
+    if: "${{ github.repository == 'stablyai/orca' && (!cancelled() && github.run_attempt > 1 && needs.publish-hourly-linux.result != 'success' && needs.build-hourly-linux.result == 'success' && needs.build-hourly-mac.outputs.published == 'true') }}"
     permissions:
       contents: read
       actions: read

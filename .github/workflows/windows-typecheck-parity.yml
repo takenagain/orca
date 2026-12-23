@@ -47,7 +47,7 @@ jobs:
       - name: Parallelize Windows checkout
         shell: bash
         run: git config --global checkout.workers 0
-      - uses: actions/checkout@v6
+      - uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           persist-credentials: false
           sparse-checkout: ${{ github.event_name == 'pull_request' && !github.event.repository.private && env.ORCA_INSTALL_PATHS || '' }}
@@ -60,14 +60,14 @@ jobs:
       - uses: ./.github/actions/install-node-dependencies
         with:
           native-runtime: none
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - uses: takenagain/orca/.github/actions/vendor/oven-sh-setup-bun@b3c8b3845d6455467580817b14b048a071cc1734 # v2.2.0
         with:
           bun-version-file: config/.bun-version
           no-cache: true
       - wait: full-source
       - name: Compare compiler diagnostics and project file lists
         run: node config/scripts/preflight/benchmarks/benchmark-preflight-compilers.mjs --parity-only=${{ matrix.group }}
-      - uses: actions/upload-artifact@v7
+      - uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         if: always()
         with:
           name: windows-typecheck-parity-${{ matrix.group }}

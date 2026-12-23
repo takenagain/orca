@@ -13,14 +13,14 @@ runs:
     - name: Setup pnpm
       id: primary
       continue-on-error: true
-      uses: pnpm/setup@v2
+      uses: takenagain/orca/.github/actions/vendor/pnpm-setup@b3c8b3845d6455467580817b14b048a071cc1734
       with:
         package-json-file: ${{ inputs.package-json-file }}
         install: false
 
     - name: Setup Node.js for the npm fallback
       if: steps.primary.outcome == 'failure'
-      uses: actions/setup-node@v6
+      uses: takenagain/orca/.github/actions/vendor/actions-setup-node@b3c8b3845d6455467580817b14b048a071cc1734
       with:
         node-version: '24'
         package-manager-cache: false

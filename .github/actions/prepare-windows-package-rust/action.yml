@@ -30,7 +30,7 @@ runs:
       id: restore
       if: inputs.warm != 'true' || github.event_name != 'pull_request'
       # A distinct ref keeps the runner's action download separate from the concurrent pnpm install.
-      uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      uses: takenagain/orca/.github/actions/vendor/actions-cache/restore@b3c8b3845d6455467580817b14b048a071cc1734 # v5.1.0
       continue-on-error: true
       with:
         path: ${{ steps.rust-scope.outputs.paths }}
@@ -96,7 +96,7 @@ runs:
       if: >-
         github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
         steps.size.outputs.fits == 'true' && steps.restore.outputs.cache-primary-key != ''
-      uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      uses: takenagain/orca/.github/actions/vendor/actions-cache/save@b3c8b3845d6455467580817b14b048a071cc1734 # v5.1.0
       continue-on-error: true
       with:
         path: ${{ steps.rust-scope.outputs.paths }}

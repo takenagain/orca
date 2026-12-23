@@ -102,7 +102,7 @@ jobs:
     steps:
       - &e2e_checkout
         name: Checkout
-        uses: actions/checkout@v6
+        uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           ref: ${{ inputs.ref || github.ref }}
           sparse-checkout: ${{ github.event_name == 'pull_request' && !github.event.repository.private && env.ORCA_E2E_INSTALL_PATHS || '' }}
@@ -162,7 +162,7 @@ jobs:
       # Save Node's ABI before the Electron preparation replaces the same build paths.
       - name: Save compiled Node native modules
         if: github.event_name != 'pull_request' && steps.deps.outputs.native-cache-key != '' && steps.deps.outputs.native-cache-hit != 'true'
-        uses: actions/cache/save@v5
+        uses: takenagain/orca/.github/actions/vendor/actions-cache/save@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           path: ${{ steps.deps.outputs.native-cache-path }}
           key: ${{ steps.deps.outputs.native-cache-key }}
@@ -215,7 +215,7 @@ jobs:
 
       # Foreground: a background JavaScript action reads the event payload while later steps rewrite it.
       - name: Upload E2E build output
-        uses: actions/upload-artifact@v7
+        uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           name: e2e-build-out${{ inputs.artifact_suffix }}
           path: out/
@@ -268,7 +268,7 @@ jobs:
 
       - &e2e_output
         name: Download E2E build output
-        uses: actions/download-artifact@v8
+        uses: takenagain/orca/.github/actions/vendor/actions-download-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           name: e2e-build-out${{ inputs.artifact_suffix }}
           path: out/
@@ -289,7 +289,7 @@ jobs:
       # Upload failure traces/screenshots so CI failures are diagnosable without reproduction.
       - name: Upload Playwright traces
         if: failure() || cancelled()
-        uses: actions/upload-artifact@v7
+        uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           name: playwright-traces
           path: test-results/
@@ -398,7 +398,7 @@ jobs:
 
       - name: Upload Playwright traces
         if: failure() || cancelled()
-        uses: actions/upload-artifact@v7
+        uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           name: playwright-traces-changed${{ inputs.artifact_suffix }}
           path: test-results/
@@ -462,7 +462,7 @@ jobs:
 
       - name: Upload Playwright traces
         if: failure() || cancelled()
-        uses: actions/upload-artifact@v7
+        uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           name: playwright-traces-oracle-${{ matrix.shard }}${{ inputs.artifact_suffix }}
           path: test-results/

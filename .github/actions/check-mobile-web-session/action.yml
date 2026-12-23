@@ -12,7 +12,7 @@ runs:
   steps:
     - name: Install WebKit
       if: inputs.skip-install != 'true' && env.ORCA_SKIP_WEBKIT_INSTALL != '1'
-      uses: nick-fields/retry@v4
+      uses: takenagain/orca/.github/actions/vendor/nick-fields-retry@b3c8b3845d6455467580817b14b048a071cc1734
       with:
         timeout_minutes: 6
         max_attempts: 3
@@ -24,7 +24,7 @@ runs:
       run: node config/scripts/mobile-web-app/session/check-mobile-web-session.mjs --artifacts-dir "$ARTIFACTS_DIR"
     - name: Upload failure screenshots and logs
       if: failure()
-      uses: actions/upload-artifact@v7
+      uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
       with:
         name: mobile-web-session-failures-${{ github.job }}-${{ github.run_attempt }}
         path: ${{ runner.temp }}/mobile-web-session-failures

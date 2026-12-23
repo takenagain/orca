@@ -11,7 +11,7 @@ runs:
       env:
         ORCA_BACKGROUND_LAUNCH: '1'
       run: node tests/windows-titlebar/check.mjs
-    - uses: actions/upload-artifact@v7
+    - uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
       if: always()
       with:
         name: windows-titlebar-${{ github.job }}-${{ github.run_attempt }}

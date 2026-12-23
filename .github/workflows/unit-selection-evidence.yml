@@ -28,11 +28,11 @@ jobs:
         id: shadow-plan
         if: inputs.rebuild_plan
         continue-on-error: true
-        uses: actions/download-artifact@v8
+        uses: takenagain/orca/.github/actions/vendor/actions-download-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           name: unit-shadow-plan-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/unit-shadow-plan
-      - uses: actions/checkout@v6
+      - uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           fetch-depth: 2
           sparse-checkout: ${{ (!inputs.rebuild_plan || steps.shadow-plan.outcome == 'success') && '/config/scripts/ci/unit-selection/ci-unit-selection-review.mjs' || '' }}
@@ -52,13 +52,13 @@ jobs:
           ORCA_PULL_REQUEST_DRAFT: ${{ github.event.pull_request.draft }}
           ORCA_UNIT_FULL_SHARD_COUNT: ${{ inputs.full_shard_count || vars.ORCA_UNIT_FULL_SHARD_COUNT || '32' }}
         run: node config/scripts/ci/unit-selection/ci-unit-plan.mjs
-      - uses: actions/download-artifact@v8
+      - uses: takenagain/orca/.github/actions/vendor/actions-download-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           pattern: unit-shard-node-*-attempt-${{ github.run_attempt }}
           path: unit-evidence/
       - name: Compare selection with full results
         continue-on-error: true
-        uses: actions/github-script@v8
+        uses: takenagain/orca/.github/actions/vendor/actions-github-script@b3c8b3845d6455467580817b14b048a071cc1734
         env:
           REBUILD_SELECTION_PLAN: ${{ inputs.rebuild_plan }}
         with:
@@ -72,7 +72,7 @@ jobs:
             ]
             if (env.REBUILD_SELECTION_PLAN === 'true') args.push('ci-shards/unit-selection.json')
             await exec.exec(process.execPath, args, { env })
-      - uses: actions/upload-artifact@v7
+      - uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         if: always()
         continue-on-error: true
         with:

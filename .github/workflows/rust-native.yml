@@ -46,7 +46,7 @@ jobs:
         os: [ubuntu-24.04, macos-15, windows-2025]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           persist-credentials: false
           # Cone mode includes the root package.json used for Windows version metadata.
@@ -61,7 +61,7 @@ jobs:
           echo "id=$(rustc -Vv | git hash-object --stdin)" >> "$GITHUB_OUTPUT"
       - name: Restore Cargo dependencies
         id: cargo-cache
-        uses: actions/cache/restore@v5
+        uses: takenagain/orca/.github/actions/vendor/actions-cache/restore@b3c8b3845d6455467580817b14b048a071cc1734
         continue-on-error: true
         with:
           path: &cargo-cache-paths |
@@ -117,7 +117,7 @@ jobs:
       - name: Save Cargo dependencies
         if: github.ref == 'refs/heads/main' && steps.trim.outputs.fits == 'true' && steps.cargo-cache.outputs.cache-primary-key != ''
         continue-on-error: true
-        uses: actions/cache/save@v5
+        uses: takenagain/orca/.github/actions/vendor/actions-cache/save@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           path: *cargo-cache-paths
           key: ${{ steps.cargo-cache.outputs.cache-primary-key }}

@@ -12,7 +12,8 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'smoke = throwaway C# exe; build-and-sign-e2etest = build & sign fixed e2etest Windows installer matrix'
+        description: smoke = throwaway C# exe; build-and-sign-e2etest = build & sign
+          fixed e2etest Windows installer matrix
         required: false
         type: choice
         default: smoke
@@ -20,12 +21,14 @@ on:
           - smoke
           - build-and-sign-e2etest
       source_sha:
-        description: 'build-and-sign-e2etest only: exact 40-char current head SHA of an open non-fork PR targeting main in stablyai/orca'
+        description: 'build-and-sign-e2etest only: exact 40-char current head SHA of an
+          open non-fork PR targeting main in stablyai/orca'
         required: false
         type: string
         default: ''
       arches:
-        description: 'build-and-sign-e2etest only: target Windows architectures (both, x64, arm64)'
+        description: 'build-and-sign-e2etest only: target Windows architectures (both,
+          x64, arm64)'
         required: false
         type: choice
         default: both

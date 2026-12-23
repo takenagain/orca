@@ -1,17 +1,14 @@
 name: Label Issues by OS
 
 on:
-  issues:
-    types:
-      - opened
-      - edited
-      - reopened
+  workflow_dispatch: null
 
 permissions:
   issues: write
 
 jobs:
   apply-os-label:
+    if: github.repository == 'stablyai/orca'
     runs-on: ubuntu-slim
     timeout-minutes: 5
     # Serialize runs per issue; each run reconciles from current state, so order does not matter.

@@ -38,7 +38,7 @@ jobs:
     env:
       CLOUD_HISTORY_PATHS: cloud :(glob).github/workflows/cloud-*.yml .github/actions/cloud-sql-rollout-lease
     steps:
-      - uses: actions/checkout@v6
+      - uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           fetch-depth: 1
 
@@ -100,7 +100,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 180
     steps:
-      - uses: actions/checkout@v6
+      - uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           sparse-checkout: |
             .github/actions/setup-pnpm
@@ -112,7 +112,7 @@ jobs:
         with:
           package-json-file: cloud/package.json
 
-      - uses: actions/setup-node@v6
+      - uses: takenagain/orca/.github/actions/vendor/actions-setup-node@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           node-version: 24
           package-manager-cache: false
@@ -127,7 +127,7 @@ jobs:
         env:
           ORCA_CLOUD_TYPECHECK_COMPILER: bun
       - wait: cloud-audit
-      - uses: actions/upload-artifact@v7
+      - uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         if: always()
         with:
           name: cloud-dependency-audit
@@ -147,7 +147,7 @@ jobs:
       APP: ${{ matrix.app }}
       TRIVY_IMAGE: aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c
     steps:
-      - uses: actions/checkout@v6
+      - uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           filter: blob:none
           sparse-checkout: |
@@ -199,7 +199,7 @@ jobs:
             --ignorefile '' --show-suppressed --exit-code 1 \
             /repo/security-reports/fixable.json
 
-      - uses: actions/upload-artifact@v7
+      - uses: takenagain/orca/.github/actions/vendor/actions-upload-artifact@b3c8b3845d6455467580817b14b048a071cc1734
         if: always()
         with:
           name: cloud-container-security-${{ matrix.app }}
@@ -231,7 +231,7 @@ jobs:
       ORCA_CLOUD_DATABASE_TEST_URL: postgres://relay_test:relay_test@127.0.0.1:5432/orca_relay_test
       ORCA_RELAY_TEST_POSTGRES_URL: postgres://relay_test:relay_test@127.0.0.1:5432/orca_relay_test
     steps:
-      - uses: actions/checkout@v6
+      - uses: takenagain/orca/.github/actions/vendor/actions-checkout@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           persist-credentials: false
 
@@ -239,7 +239,7 @@ jobs:
         with:
           package-json-file: cloud/package.json
 
-      - uses: actions/setup-node@v6
+      - uses: takenagain/orca/.github/actions/vendor/actions-setup-node@b3c8b3845d6455467580817b14b048a071cc1734
         with:
           node-version: 24
           package-manager-cache: false

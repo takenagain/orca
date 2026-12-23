@@ -19,7 +19,8 @@ on:
         default: false
         type: boolean
       prepare_attempt:
-        description: Parent release attempt to wait for when preparing before JavaScript is ready
+        description: Parent release attempt to wait for when preparing before JavaScript
+          is ready
         required: false
         default: ''
         type: string
@@ -41,7 +42,7 @@ concurrency:
 
 jobs:
   qualification-template:
-    if: inputs.qualification_only
+    if: "${{ github.repository == 'stablyai/orca' && (inputs.qualification_only) }}"
     permissions:
       contents: read
       actions: read

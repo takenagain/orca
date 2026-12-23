@@ -41,7 +41,7 @@ runs:
 
     - name: Restore Linux native helpers
       id: cache
-      uses: actions/cache/restore@v5
+      uses: takenagain/orca/.github/actions/vendor/actions-cache/restore@b3c8b3845d6455467580817b14b048a071cc1734
       continue-on-error: true
       with:
         path: |
@@ -62,7 +62,7 @@ runs:
 
     - name: Save validated Linux native helpers from main
       if: inputs.build != 'false' && inputs.save-cache == 'true' && steps.cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-      uses: actions/cache/save@v5
+      uses: takenagain/orca/.github/actions/vendor/actions-cache/save@b3c8b3845d6455467580817b14b048a071cc1734
       continue-on-error: true
       with:
         path: |
