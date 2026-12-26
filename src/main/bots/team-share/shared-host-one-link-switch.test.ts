@@ -1,3 +1,4 @@
+import '../../orca-profiles/cloud-auth/configured-cloud.test-fixture'
 import { expect, it } from 'vitest'
 import { createDefaultLocalOrcaProfile } from '../../../shared/orca-profiles/orca-profiles'
 import { initializeActiveTeamProfile } from '../../orca-profiles/cloud-auth/active-team-capabilities'

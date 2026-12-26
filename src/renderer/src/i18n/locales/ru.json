@@ -2503,9 +2503,7 @@
       "signInFailed": "Не удалось войти в консоль",
       "signInFailedDetail": "Браузер всё равно открыл её. Войдите там, чтобы продолжить."
     },
-    "mobile": {
-      "teamDisabledRelay": "Orca Relay отключён вашей командой. Используйте LAN."
-    },
+    "mobile": {},
     "computerUse": {
       "teamDisabled": "Управление компьютером отключено вашей командой."
     },
@@ -15470,21 +15468,11 @@
           "c64497148a": "Правый щелчок вставляет буфер обмена. Щелчок с Control открывает контекстное меню."
         },
         "MobilePairingConnectionOptions": {
-          "ready": "Готово",
-          "connecting": "Подключение",
-          "available": "Доступно",
-          "reconnecting": "Повторное подключение",
-          "unavailable": "Недоступно",
           "pathGroup": "Как телефон подключается к этому компьютеру",
-          "anywhereTitle": "Orca Relay",
-          "anywhereDescription": "Телефон может использовать мобильную сеть или любой Wi‑Fi. Вход нужен только для Relay.",
-          "relayUnavailable": "Orca Relay недоступен в этой сборке. Используйте локальную сеть.",
           "signIn": "Войти для Relay",
           "signInAgain": "Войти снова",
           "localTitle": "Локальная сеть",
           "localDescription": "Телефон должен быть в этой Wi‑Fi-сети или подключён через Tailscale. Учётная запись не нужна.",
-          "retrying": "Повторная попытка",
-          "relayCell": "Узел Relay",
           "relaySignInDetail": "Выполняет вход этого компьютера в Orca и направляет телефон через серверы Orca. Для локальной сети учётная запись не нужна."
         },
         "MobilePairingSetupSection": {
@@ -27570,16 +27558,9 @@
           "offline": "{{host}} не в сети. Подключитесь снова к {{host}}, чтобы привязать телефон.",
           "overview": "Ваш телефон подключается напрямую к {{host}}.",
           "pathGroup": "Как телефон подключается к {{host}}",
-          "relayDescription": "Телефон может использовать мобильную сеть или любой Wi‑Fi. Используется учётная запись Orca на {{host}}.",
-          "relayNotEntitled": "Orca Relay не входит в учётную запись Orca, под которой выполнен вход на {{host}}.",
-          "relayOnlyNote": "Только Relay: {{host}} принимает подключения только локально, поэтому телефон подключается через Orca Relay.",
-          "relaySignedOutTitle": "Для работы Relay нужно войти в Orca на {{host}}.",
-          "signInHost": "Войти в Orca на {{host}}",
-          "signInWaiting": "Подтвердите вход в браузере. Код подтверждения: {{code}}",
           "terminalFallback": "До тех пор выполните эту команду в терминале на {{host}}:",
           "title": "Привязать телефон к {{host}}",
-          "updateRequired": "Обновите Orca на {{host}}, чтобы привязать телефон отсюда.",
-          "useRelay": "Использовать Relay"
+          "updateRequired": "Обновите Orca на {{host}}, чтобы привязать телефон отсюда."
         },
         "remoteHostDescription": "Управляйте терминалами и агентами на {{host}} с телефона."
       },

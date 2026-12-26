@@ -1645,9 +1645,7 @@
       "signInFailed": "コンソールにサインインできませんでした",
       "signInFailedDetail": "コンソールはブラウザで開きました。続行するには、そこでサインインしてください。"
     },
-    "mobile": {
-      "teamDisabledRelay": "Orca Relay はチームによってオフにされています。LAN を使用してください。"
-    },
+    "mobile": {},
     "computerUse": {
       "teamDisabled": "コンピュータ操作はチームによってオフにされています。"
     },
@@ -13861,21 +13859,11 @@
           "c64497148a": "右クリックで、クリップボードの内容を貼り付けます。Control キーを押しながらクリックすると、コンテキストメニューが開きます。"
         },
         "MobilePairingConnectionOptions": {
-          "ready": "準備完了",
-          "connecting": "接続中",
-          "available": "利用可能",
-          "reconnecting": "再接続中",
-          "unavailable": "利用不可",
           "signIn": "Relay にサインイン",
           "localDescription": "スマートフォンがこの Wi‑Fi または Tailscale に接続されている必要があります。アカウントは不要です。",
           "pathGroup": "スマートフォンがこのコンピュータに到達する方法",
-          "anywhereTitle": "Orca Relay",
-          "anywhereDescription": "スマートフォンはモバイル回線または任意の Wi‑Fi から接続できます。サインインが必要なのは Relay のみです。",
-          "relayUnavailable": "このビルドでは Orca Relay を利用できません。LAN をご利用ください。",
           "signInAgain": "再度サインインしてください",
           "localTitle": "LAN",
-          "retrying": "再試行中",
-          "relayCell": "リレーセル",
           "relaySignInDetail": "このデスクトップを Orca にサインインさせ、スマートフォンの通信を Orca のサーバー経由でルーティングします。LAN ではアカウントは不要です。"
         },
         "MobilePairingSetupSection": {
@@ -25470,16 +25458,9 @@
           "offline": "{{host}} はオフラインです。スマートフォンをペアリングするには {{host}} に再接続してください。",
           "overview": "スマートフォンは {{host}} に直接接続します。",
           "pathGroup": "スマートフォンから {{host}} への接続方法",
-          "relayDescription": "スマートフォンはモバイル回線または任意の Wi‑Fi を利用できます。{{host}} の Orca アカウントを使用します。",
-          "relayNotEntitled": "{{host}} がサインインしている Orca アカウントには Orca Relay が含まれていません。",
-          "relayOnlyNote": "Relay のみ: {{host}} はローカル接続のみ待ち受けているため、スマートフォンは Orca Relay 経由で接続します。",
-          "relaySignedOutTitle": "Relay を使用するには、{{host}} で Orca にサインインする必要があります。",
-          "signInHost": "{{host}} を Orca にサインイン",
-          "signInWaiting": "ブラウザでサインインを承認してください。確認コード: {{code}}",
           "terminalFallback": "それまでは、{{host}} のターミナルで次を実行してください:",
           "title": "スマートフォンを {{host}} にペアリング",
-          "updateRequired": "ここからスマートフォンをペアリングするには、{{host}} の Orca を更新してください。",
-          "useRelay": "Relay を使用"
+          "updateRequired": "ここからスマートフォンをペアリングするには、{{host}} の Orca を更新してください。"
         },
         "remoteHostDescription": "スマートフォンから {{host}} のターミナルと Agent を操作します。"
       },

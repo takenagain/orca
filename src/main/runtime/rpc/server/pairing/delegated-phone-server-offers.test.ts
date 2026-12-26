@@ -1,5 +1,6 @@
 // A phone a desktop relays may mint its own pairing with the server; it must never widen the
 // server's listener (STA-2370), and revoking the desktop must revoke that pairing too.
+import '../../../../orca-profiles/cloud-auth/configured-cloud.test-fixture'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

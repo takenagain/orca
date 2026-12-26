@@ -3,7 +3,10 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { mainSessionFetch } from '../network/main-session-fetch'
 import { isBackgroundRefreshSuspended } from '../power/system-power-lifecycle'
-import type { OrcaCloudAuthConfig } from '../orca-profiles/cloud-auth/profile-cloud-auth-config'
+import {
+  getOrcaCloudAuthConfig,
+  type OrcaCloudAuthConfig
+} from '../orca-profiles/cloud-auth/profile-cloud-auth-config'
 import type { OrcaCloudSession } from '../orca-profiles/cloud-session/profile-cloud-session-store'
 import {
   readFreshOrcaCloudSession,
@@ -156,11 +159,17 @@ export function desktopConnectorCredentials(
 
 /** The account the connector serves, read like the relay's: the active profile's cloud user. */
 export function connectorAccount(userDataPath: string): string | null {
+  if (!getOrcaCloudAuthConfig().configured) {
+    return null
+  }
   return ensureActiveOrcaProfile(userDataPath).profile.cloud?.userId ?? null
 }
 
 /** That account's name as people see it, as a mirrored Slack post names its author. */
 export function connectorAccountName(userDataPath: string): string {
+  if (!getOrcaCloudAuthConfig().configured) {
+    return ''
+  }
   return accountDisplayName(ensureActiveOrcaProfile(userDataPath).profile.cloud)
 }
 

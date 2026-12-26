@@ -1,4 +1,5 @@
 import type { MobilePairingConnectionMode } from '../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
+import { getOrcaCloudAuthConfig } from '../../../orca-profiles/cloud-auth/profile-cloud-auth-config'
 import { withTestRelayInvite } from './pairing/runtime-relay-test-invite'
 import { NETWORK_EXPOSURE_FAILED_GUIDANCE } from './pairing/network/network-exposure-guidance'
 import { createOwnerPairingAdminContext } from './pairing/pairing-offer-requests'
@@ -82,6 +83,11 @@ export class RuntimeRpcMobilePairing extends RuntimeRpcBotShareOffers {
   }
 
   async createMobilePairingOffer(args: MobilePairingOfferArgs): Promise<MobilePairingOffer> {
+    const config = getOrcaCloudAuthConfig()
+    if (!config.configured && args.connectionMode === 'automatic') {
+      return pairingUnavailable('relay_mint_failed', config.setupMessage)
+    }
+    args = { ...args, connectionMode: args.connectionMode ?? 'local-only' }
     // Network pairing opts into LAN exposure before advertising a direct endpoint.
     try {
       if (args.exposure !== 'as-bound') {
@@ -131,18 +137,12 @@ export class RuntimeRpcMobilePairing extends RuntimeRpcBotShareOffers {
       createdByDeviceId: args.createdByDeviceId,
       request
     }
-    void request.then(
-      () => {
-        if (this.mobileRelayPairingOfferInFlight?.request === request) {
-          this.mobileRelayPairingOfferInFlight = null
-        }
-      },
-      () => {
-        if (this.mobileRelayPairingOfferInFlight?.request === request) {
-          this.mobileRelayPairingOfferInFlight = null
-        }
+    const clearInFlight = (): void => {
+      if (this.mobileRelayPairingOfferInFlight?.request === request) {
+        this.mobileRelayPairingOfferInFlight = null
       }
-    )
+    }
+    void request.then(clearInFlight, clearInFlight)
     return request
   }
 

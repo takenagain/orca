@@ -1,3 +1,4 @@
+import '../../../../orca-profiles/cloud-auth/configured-cloud.test-fixture'
 import { once } from 'node:events'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'

@@ -30,7 +30,10 @@ import type {
   OrcaCloudConsoleOpenResult,
   OrcaCloudConsoleSection
 } from '../../shared/orca-cloud-console'
-import type { OrcaCloudAuthConfig } from './cloud-auth/profile-cloud-auth-config'
+import {
+  getOrcaCloudAuthConfig,
+  type OrcaCloudAuthConfig
+} from './cloud-auth/profile-cloud-auth-config'
 import { signInCurrentOrcaProfileWithCode } from './cloud-auth/profile-cloud-code-sign-in'
 import type { OrcaCloudAuthorizationCode } from './cloud-auth/profile-cloud-pkce'
 import type {
@@ -204,6 +207,10 @@ export class OrcaAccountService {
   }
 
   async signOut(): Promise<SignOutCurrentOrcaProfileResult> {
+    const config = getOrcaCloudAuthConfig()
+    if (!config.configured) {
+      throw new Error(config.setupMessage)
+    }
     for (const listener of this.signOutListeners) {
       listener()
     }

@@ -1,3 +1,4 @@
+import '../../orca-profiles/cloud-auth/configured-cloud.test-fixture'
 import { existsSync } from 'node:fs'
 import { lstat, mkdtemp, mkdir, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'

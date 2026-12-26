@@ -2,6 +2,8 @@ import { ArrowRight, Files, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { OrcaSignInButton, OrcaSignInWaitNotice } from '../orca-profiles/OrcaSignInProgress'
+import { OrcaAccountUnavailable } from '../orca-profiles/OrcaAccountUnavailable'
+import { ORCA_ACCOUNT_AVAILABLE } from '../../../../shared/orca-profiles/orca-account-build'
 
 export function ArtifactsPageErrorBanner({
   error,
@@ -36,6 +38,9 @@ export function ArtifactsPageAuthState({
   onOpenAccountSettings: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  if (!ORCA_ACCOUNT_AVAILABLE) {
+    return <OrcaAccountUnavailable />
+  }
   return (
     <div className="flex min-h-72 flex-1 flex-col items-center justify-center gap-3 px-5 py-5 text-center md:px-8">
       <Files className="size-8 text-muted-foreground" />

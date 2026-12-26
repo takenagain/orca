@@ -1,3 +1,4 @@
+import '../../../orca-profiles/cloud-auth/configured-cloud.test-fixture'
 import '../dispatch/testing/unused-default-rpc-methods.test-fixture'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -61,6 +62,7 @@ describe('Relay pairing without a direct address', () => {
     try {
       const offer = await requestMobilePairingOffer(server, {
         address: '192.168.1.24',
+        connectionMode: 'automatic',
         localPath: false,
         offerTtlMs: 600_000
       })
@@ -104,7 +106,10 @@ describe('Relay pairing without a direct address', () => {
     const server = createRelayServer(userDataPath)
     await server.start()
     try {
-      const withLocalPath = await server.createMobilePairingOffer({ address: '100.64.1.20' })
+      const withLocalPath = await server.createMobilePairingOffer({
+        address: '100.64.1.20',
+        connectionMode: 'automatic'
+      })
       // A reusable offer for the new TTL must not hide a different reach on an older offer.
       const expiringOffer = server.createPairingOffer({
         scope: 'mobile',
@@ -113,6 +118,7 @@ describe('Relay pairing without a direct address', () => {
       })
       expect(expiringOffer.available).toBe(true)
       const relayOnly = await requestMobilePairingOffer(server, {
+        connectionMode: 'automatic',
         localPath: false,
         offerTtlMs: 600_000
       })
@@ -161,10 +167,14 @@ describe('Relay pairing without a direct address', () => {
       const [phone] = registry.upsertDelegatedMobileDevices(desktop, [
         { phoneKey: 'phone', name: 'Phone' }
       ])
-      const owner = await requestMobilePairingOffer(server, { localPath: false })
+      const owner = await requestMobilePairingOffer(server, {
+        connectionMode: 'automatic',
+        localPath: false
+      })
       const delegatedArgs = {
         createdByDeviceId: phone!.deviceId,
-        exposure: 'as-bound'
+        exposure: 'as-bound',
+        connectionMode: 'automatic'
       } as const
       const delegated = await server.createMobilePairingOffer({
         ...delegatedArgs,
@@ -175,7 +185,9 @@ describe('Relay pairing without a direct address', () => {
       }
       expect(server.getBoundWebSocketHost()).toBe('127.0.0.1')
       expect(registry.getDevice(delegated.deviceId)?.pairingReach).toBe('network')
-      await expect(requestMobilePairingOffer(server, { localPath: false })).resolves.toMatchObject({
+      await expect(
+        requestMobilePairingOffer(server, { connectionMode: 'automatic', localPath: false })
+      ).resolves.toMatchObject({
         available: true,
         deviceId: owner.deviceId
       })

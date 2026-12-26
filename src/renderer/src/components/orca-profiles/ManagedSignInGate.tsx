@@ -11,6 +11,7 @@ import { ManagedSignInGateStatusError } from './ManagedSignInGateStatusError'
 import { useManagedAuthStatus } from './managed-auth-status-request'
 import { appStoreActions } from '@/store/actions'
 import { managedPolicyErrorText } from './managed-policy-error-copy'
+import { ORCA_ACCOUNT_AVAILABLE } from '../../../../shared/orca-profiles/orca-account-build'
 
 function gateHeading(
   gate: OrcaManagedAuthGateState,
@@ -117,7 +118,15 @@ export function ManagedSignInGate({
   }
 
   const gate = authStatus.managedGate
-  const { title, description } = gateHeading(gate, t)
+  const { title, description } = ORCA_ACCOUNT_AVAILABLE
+    ? gateHeading(gate, t)
+    : {
+        title: t('selfHosted.managedSignIn.title', 'This installation requires Orca sign-in'),
+        description: t(
+          'selfHosted.managedSignIn.description',
+          'This self-hosted build does not support installations that require managed Orca sign-in. Contact your administrator.'
+        )
+      }
   const isInvalidPolicy = gate.reason === 'policy-invalid'
   const isOfflineExpired = gate.reason === 'offline-grace-expired'
   const isOrgSwitch = gate.reason === 'org-switch-required' && Boolean(gate.suggestedOrgId)
@@ -207,7 +216,7 @@ export function ManagedSignInGate({
               </div>
             ) : null}
 
-            {!isInvalidPolicy ? (
+            {!isInvalidPolicy && ORCA_ACCOUNT_AVAILABLE ? (
               <div className="space-y-3 pt-1">
                 <div className="flex flex-wrap items-center gap-2">
                   {isOfflineExpired ? (

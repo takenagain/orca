@@ -6,6 +6,7 @@ import type {
 import type { OrcaAccountService } from '../../orca-profiles/orca-account-service'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import { isFullTrustUIRendererMainFrame } from '../ui'
+import { getOrcaCloudAuthConfig } from '../../orca-profiles/cloud-auth/profile-cloud-auth-config'
 
 function accountDeletionEmailFromUnknown(args: unknown): string {
   if (typeof args !== 'object' || args === null || !('email' in args)) {
@@ -40,6 +41,10 @@ export function registerOrcaProfileAccountDeletionHandlers(
           error: 'unauthorized_sender',
           errorCode: 'unauthorized_sender'
         }
+      }
+      const config = getOrcaCloudAuthConfig()
+      if (!config.configured) {
+        return { status: 'failed', error: config.setupMessage }
       }
       const submittedEmail = accountDeletionEmailFromUnknown(rawArgs)
       if (!submittedEmail) {

@@ -3,6 +3,7 @@ import {
   ORCA_ACCOUNT_SERVER_SIGN_IN_RUNTIME_CAPABILITY
 } from '../../shared/orca-account-runtime-capabilities'
 import type { OrcaServerSignIn } from './orca-server-sign-in'
+import { getOrcaCloudAuthConfig } from './cloud-auth/profile-cloud-auth-config'
 
 export type OrcaServerSignInSource = OrcaServerSignIn | (() => Promise<OrcaServerSignIn>)
 
@@ -21,10 +22,13 @@ export function installOrcaServerSignIn(server: OrcaServerSignInSource | null): 
 }
 
 export function getOrcaServerSignIn(): OrcaServerSignIn | null {
-  return resolvedInstance
+  return getOrcaCloudAuthConfig().configured ? resolvedInstance : null
 }
 
 export function resolveOrcaServerSignIn(): Promise<OrcaServerSignIn | null> {
+  if (!getOrcaCloudAuthConfig().configured) {
+    return Promise.resolve(null)
+  }
   if (resolvedInstance) {
     return Promise.resolve(resolvedInstance)
   }
@@ -59,12 +63,12 @@ export function resolveOrcaServerSignIn(): Promise<OrcaServerSignIn | null> {
 }
 
 export function hasOrcaServerSignInInstalled(): boolean {
-  return installedSource !== null
+  return getOrcaCloudAuthConfig().configured && installedSource !== null
 }
 
 /** Only a host that installed its account sign-in can be signed in by a client. */
 export function orcaAccountRuntimeCapabilities(): string[] {
-  return installedSource
+  return hasOrcaServerSignInInstalled()
     ? [
         ORCA_ACCOUNT_SERVER_SIGN_IN_RUNTIME_CAPABILITY,
         ORCA_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY

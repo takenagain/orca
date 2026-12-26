@@ -6,6 +6,7 @@ import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { useRemoteServerUpdates } from '@/runtime/hosts/updates/use-remote-server-updates'
 import { toRuntimeExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { OrcaAccountServerStatus } from '../../../../shared/orca-account-server-sign-in'
+import { ORCA_ACCOUNT_AVAILABLE } from '../../../../shared/orca-profiles/orca-account-build'
 
 const NO_ACCOUNTS: ReadonlyMap<string, string | null> = new Map()
 
@@ -19,6 +20,9 @@ export function useServerAccounts(
   const generation = useRef(0)
   const key = environmentIds.join('\n')
   useEffect(() => {
+    if (!ORCA_ACCOUNT_AVAILABLE) {
+      return
+    }
     if (!open) {
       generation.current += 1
       asked.current = new Set()

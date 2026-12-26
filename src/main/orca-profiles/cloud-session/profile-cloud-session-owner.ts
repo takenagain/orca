@@ -6,6 +6,7 @@ import type {
 } from '../../../shared/orca-profiles/orca-profiles'
 import { linkOrcaProfileToCloud } from '../cloud-auth/profile-cloud-index'
 import { loadOrCreateProfileIndex } from '../profile-index-store'
+import { getOrcaCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
 import type { OrcaCloudSessionExchangeResponse } from './profile-cloud-session-exchange'
 import {
   clearOrcaCloudSession,
@@ -80,7 +81,7 @@ export function readCloudSession(
   profileId: string,
   userDataPath: string
 ): OrcaCloudSessionReadResult {
-  if (ownerOf(profileId, userDataPath).signedOut) {
+  if (!getOrcaCloudAuthConfig().configured || ownerOf(profileId, userDataPath).signedOut) {
     return { status: 'missing', persistence: 'none' }
   }
   return readOrcaCloudSession(profileId, userDataPath)
@@ -114,6 +115,10 @@ export function signInCloudSession(
   exchange: OrcaCloudSessionExchangeResponse,
   options: { requireSealed?: boolean } = {}
 ): void {
+  const config = getOrcaCloudAuthConfig()
+  if (!config.configured) {
+    throw new Error(config.setupMessage)
+  }
   saveOrcaCloudSession(profileId, userDataPath, sessionFromExchange(exchange), options)
   invalidateCloudSessionChanges(profileId, userDataPath)
   ownerOf(profileId, userDataPath).signedOut = false
@@ -125,6 +130,9 @@ export function restoreCloudSession(
   userDataPath: string,
   previous: OrcaCloudSessionReadResult
 ): void {
+  if (!getOrcaCloudAuthConfig().configured) {
+    return
+  }
   if (previous.status === 'found') {
     try {
       saveOrcaCloudSession(profileId, userDataPath, previous.session)
@@ -145,6 +153,9 @@ export function invalidateCloudSessionChanges(profileId: string, userDataPath: s
 }
 
 export function signOutCloudSession(profileId: string, userDataPath: string): void {
+  if (!getOrcaCloudAuthConfig().configured) {
+    return
+  }
   invalidateCloudSessionChanges(profileId, userDataPath)
   ownerOf(profileId, userDataPath).signedOut = true
   try {
@@ -291,5 +302,7 @@ export function commitCloudSessionCapabilities(
 }
 
 export function flushUnsavedCloudSessions(): void {
-  flushUnsavedOrcaCloudSessions()
+  if (getOrcaCloudAuthConfig().configured) {
+    flushUnsavedOrcaCloudSessions()
+  }
 }

@@ -1,3 +1,4 @@
+import '../../orca-profiles/cloud-auth/configured-cloud.test-fixture'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { OrcaCloudTeamPolicy } from '../../../shared/orca-profiles/orca-cloud-team-policy'
 import { createDefaultLocalOrcaProfile } from '../../../shared/orca-profiles/orca-profiles'

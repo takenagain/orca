@@ -33,6 +33,7 @@ import {
 import { copyLegacyStateToProfile } from './storage/profile-legacy-state-import'
 import { supersedeCloudConnectAttempts } from './cloud-auth/profile-cloud-connect-attempts'
 import { observeActiveTeamProfile } from './cloud-auth/active-team-capabilities'
+import { getOrcaCloudAuthConfig } from './cloud-auth/profile-cloud-auth-config'
 import { profileStateJsonExportPaths } from '../persistence/profile-state/legacy-json/profile-state-export-path'
 import { hasProfileStateAuthorityMarker } from '../persistence/profile-state/database/profile-state-authority-marker'
 import { profileStateDatabaseBackups } from '../persistence/profile-state/backup/profile-state-backup-path'
@@ -81,6 +82,9 @@ function getOwnedState(indexPath: string): OwnedProfileIndexState | null {
 
 /** Read-only connector previews must not initialize or repair a server profile. */
 export async function readActiveProfileCloud(userDataPath: string) {
+  if (!getOrcaCloudAuthConfig().configured) {
+    return undefined
+  }
   const path = getOrcaProfileIndexPath(userDataPath)
   const ownedIndex = getOwnedState(path)?.index
   if (ownedIndex) {

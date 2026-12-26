@@ -1,3 +1,4 @@
+import '../../orca-profiles/cloud-auth/configured-cloud.test-fixture'
 // Sharing follows the signed-in account's `bots.teamSharing` flag, read through the real session
 // capabilities: off (no flag, signed out, before sign-in loads) nothing of it reads, lists, holds the
 // connector or takes a share delivery, and what is stored stays as it was; it turns on and off live.

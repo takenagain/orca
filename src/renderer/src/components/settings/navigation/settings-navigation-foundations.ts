@@ -23,6 +23,9 @@ export function getSettingsSectionId(
   repoIdToRepresentative: Map<string, string>,
   sectionId?: string
 ): string {
+  if (pane === 'orca-account') {
+    return 'general'
+  }
   if (pane === 'bots' && sectionId) {
     return botSettingsSectionId(sectionId)
   }

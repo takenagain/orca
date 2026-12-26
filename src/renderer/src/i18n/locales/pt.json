@@ -3760,9 +3760,7 @@
       "signInFailed": "Não foi possível fazer login no console",
       "signInFailedDetail": "O navegador abriu o console mesmo assim. Entre lá para continuar."
     },
-    "mobile": {
-      "teamDisabledRelay": "O Orca Relay foi desativado pela sua equipe. Use a LAN."
-    },
+    "mobile": {},
     "computerUse": {
       "teamDisabled": "O Uso do Computador foi desativado pela sua equipe."
     },
@@ -10929,21 +10927,11 @@
           }
         },
         "MobilePairingConnectionOptions": {
-          "ready": "Pronto",
-          "connecting": "Conectando",
-          "available": "Disponível",
-          "reconnecting": "Reconectando",
-          "unavailable": "Indisponível",
           "pathGroup": "Como o celular alcança este computador",
-          "anywhereTitle": "Orca Relay",
-          "anywhereDescription": "O celular pode estar na rede celular ou em qualquer Wi-Fi. Login necessário somente para o Relay.",
-          "relayUnavailable": "O Orca Relay não está disponível nesta versão. Use a LAN.",
           "signIn": "Entrar para o Relay",
           "signInAgain": "Entrar novamente",
           "localTitle": "LAN",
           "localDescription": "O celular precisa estar neste Wi-Fi ou conectado via Tailscale. Nenhuma conta necessária.",
-          "retrying": "Tentando novamente",
-          "relayCell": "Célula do relay",
           "relaySignInDetail": "Conecta este computador ao Orca e encaminha a conexão do celular pelos servidores do Orca. A rede local não precisa de conta."
         },
         "PluginsSettingsSection": {
@@ -27894,16 +27882,9 @@
           "offline": "{{host}} está offline. Reconecte-se a {{host}} para parear um celular.",
           "overview": "Seu celular conecta-se diretamente a {{host}}.",
           "pathGroup": "Como o celular alcança {{host}}",
-          "relayDescription": "O celular pode usar dados móveis ou qualquer Wi‑Fi. Usa a conta do Orca de {{host}}.",
-          "relayNotEntitled": "O Orca Relay não está incluído na conta do Orca conectada em {{host}}.",
-          "relayOnlyNote": "Somente Relay: {{host}} escuta apenas em si mesmo, então seu celular conecta-se pelo Orca Relay.",
-          "relaySignedOutTitle": "{{host}} precisa entrar no Orca para usar o Relay.",
-          "signInHost": "Entrar no Orca em {{host}}",
-          "signInWaiting": "Aprove o login no seu navegador. Código de confirmação: {{code}}",
           "terminalFallback": "Até lá, execute isto em um terminal em {{host}}:",
           "title": "Parear um celular com {{host}}",
-          "updateRequired": "Atualize o Orca em {{host}} para parear um celular por aqui.",
-          "useRelay": "Usar Relay"
+          "updateRequired": "Atualize o Orca em {{host}} para parear um celular por aqui."
         },
         "remoteHostDescription": "Controle terminais e agentes em {{host}} pelo celular."
       },

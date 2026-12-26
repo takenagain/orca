@@ -1,3 +1,4 @@
+import './configured-cloud.test-fixture'
 import { afterEach, expect, it, vi } from 'vitest'
 import { allowedAgentPermission } from '../../../shared/agent-launch/permissions/agent-full-access-policy'
 import { createDefaultLocalOrcaProfile } from '../../../shared/orca-profiles/orca-profiles'

@@ -1,3 +1,4 @@
+import { getOrcaCloudAuthConfig } from './profile-cloud-auth-config'
 import type { OrcaCloudSignInProgress } from '../../../shared/orca-profiles/orca-profiles'
 
 type ProgressListener = (progress: OrcaCloudSignInProgress | null) => void
@@ -50,5 +51,9 @@ export function endOrcaCloudSignInProgress(attempt?: number): void {
 }
 
 export function cancelOrcaCloudSignIn(): void {
+  const config = getOrcaCloudAuthConfig()
+  if (!config.configured) {
+    throw new Error(config.setupMessage)
+  }
   current?.cancel()
 }

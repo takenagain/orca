@@ -1,6 +1,7 @@
 // Security boundary: only a top-level runtime pairing (a desktop, or a browser paired with its own
 // link) may mint mobile pairing offers or list/revoke phones it added; phones, relayed phones,
 // session-only and relayed browsers and teammates are refused.
+import '../../../../orca-profiles/cloud-auth/configured-cloud.test-fixture'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
